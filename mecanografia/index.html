@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teclea · Mecanografía</title>
+<meta name="description" content="Aprende mecanografía con el teclado español del Mac en 10 minutos al día. Sin registro y sin conexión.">
+<meta name="theme-color" content="#f8f6f3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f8f6f3; --card: #fdfcfa; --text: #3f3a37; --muted: #8a8581; --border: #ebe6e0;
+    --accent: #c98f82; --accent-dim: #f5ebe8; --ok: #6f9f8c; --ok-dim: #e6f1ec;
+    --err: #c8574d; --err-dim: #f8e1de; --gold: #d9a441;
+    --shadow: 0 1px 2px rgba(0,0,0,.03), 0 8px 24px rgba(60,40,30,.06);
+    --mono: ui-monospace, "SF Mono", Menlo, Monaco, monospace;
+    /* colores de los dedos */
+    --f0: #f3c6c2; --f1: #f6d9b4; --f2: #f3ebb0; --f3: #c9e4c5; --f4: #e2e0dc;
+    --f5: #bfe0e6; --f6: #c7d3f0; --f7: #dccbef; --f8: #f0c8de;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #1c1b1a; --card: #262422; --text: #e6e1dc; --muted: #a29b95; --border: #37332f;
+      --accent: #d9a093; --accent-dim: #3a2d29; --ok: #8cc0aa; --ok-dim: #23332c;
+      --err: #ef8a80; --err-dim: #47292a; --gold: #e3b45c;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+      --f0: #6b4441; --f1: #6b5537; --f2: #645f35; --f3: #3f5a3c; --f4: #45423f;
+      --f5: #345a61; --f6: #3d4a6b; --f7: #54436a; --f8: #683f57;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  body { min-height: 100vh; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+  .logo { font-weight: 700; font-size: 20px; letter-spacing: .3px; display: flex; align-items: center; gap: 8px; }
+  .logo span.k { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px;
+    background: var(--accent); color: #fff; font-size: 16px; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  nav { display: flex; gap: 4px; margin-left: 12px; }
+  nav button { border: 0; background: none; padding: 7px 12px; border-radius: 8px; color: var(--muted); }
+  nav button.on { background: var(--accent-dim); color: var(--text); font-weight: 600; }
+  .streak { margin-left: auto; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px; }
+  section { display: none; }
+  section.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 18px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+  p { line-height: 1.5; }
+  .muted { color: var(--muted); }
+  .btn { border: 0; border-radius: 12px; padding: 12px 22px; background: var(--accent); color: #fff; font-weight: 600; font-size: 16px; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.sec { background: var(--accent-dim); color: var(--text); box-shadow: none; }
+  .btn.small { padding: 8px 14px; font-size: 14px; }
+  kbd { font-family: var(--mono); font-size: .9em; background: var(--card); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+  .bar { height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--ok); border-radius: 99px; transition: width .4s; }
+
+  /* ---------- Escritura ---------- */
+  .sessbar { display: flex; gap: 6px; margin-bottom: 14px; }
+  .sessbar div { flex: 1; }
+  .sessbar small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .sessbar .on small { color: var(--text); font-weight: 600; }
+  .typehead { display: flex; align-items: baseline; gap: 16px; margin-bottom: 10px; }
+  .typehead h2 { margin: 0; }
+  .live { margin-left: auto; display: flex; gap: 18px; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+  .live b { color: var(--text); font-size: 18px; }
+  .linebox { position: relative; font-family: var(--mono); font-size: 32px; line-height: 1.6; letter-spacing: 1px;
+    padding: 22px 26px; min-height: 110px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+  #line { white-space: pre-wrap; }
+  .linebox .c { border-radius: 4px; padding: 0 1px; }
+  .linebox .done { color: var(--ok); }
+  .linebox .fixed { color: var(--err); text-decoration: underline wavy var(--err); text-underline-offset: 6px; }
+  .linebox .cur { background: var(--accent-dim); box-shadow: inset 0 -3px 0 var(--accent); }
+  .linebox .cur.bad { background: var(--err-dim); box-shadow: inset 0 -3px 0 var(--err); animation: shake .18s; }
+  .linebox .todo { color: var(--text); }
+  .linebox .sp.cur { box-shadow: inset 0 -3px 0 var(--accent), inset 0 0 0 1px var(--accent); }
+  .linebox .sp.cur.bad { box-shadow: inset 0 -3px 0 var(--err), inset 0 0 0 1px var(--err); }
+  .nextline { font-family: var(--mono); font-size: 18px; color: var(--muted); margin: 8px 26px 0; min-height: 24px; opacity: .7; }
+  @keyframes shake { 0%,100% { transform: translateX(0);} 33% { transform: translateX(-3px);} 66% { transform: translateX(3px);} }
+  .hint { margin: 14px 0 10px; min-height: 26px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+  .hint .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.15); }
+  .pending { font-family: var(--mono); background: var(--accent-dim); padding: 2px 8px; border-radius: 6px; }
+  .toolbar { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  .overlay { position: absolute; inset: 0; display: none; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); border-radius: 16px; font-family: -apple-system, system-ui, sans-serif; font-size: 18px; letter-spacing: 0; z-index: 5; cursor: pointer; text-align: center; padding: 10px; }
+  .overlay.on { display: grid; }
+
+  /* ---------- Teclado ---------- */
+  .kb { --u: 50px; user-select: none; margin: 8px auto 0; width: max-content; max-width: 100%; padding: 10px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .kb .r { display: flex; gap: 5px; margin-bottom: 5px; }
+  .kb .r:last-child { margin-bottom: 0; }
+  .kb .k { height: calc(var(--u) * .92); border-radius: 7px; background: var(--bg); border: 1px solid var(--border); border-bottom-width: 3px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 17px; position: relative; transition: transform .06s, background .15s; }
+  .kb.colors .k[data-f] { background: var(--fc); }
+  .kb .k small { font-size: 11px; line-height: 1; color: var(--muted); }
+  .kb .k.mod { font-size: 14px; color: var(--muted); }
+  .kb .k.home::after { content: ""; position: absolute; bottom: 6px; width: 12px; height: 2px; border-radius: 2px; background: var(--muted); }
+  .kb .k.next { outline: 3px solid var(--accent); outline-offset: 1px; z-index: 2; animation: pulse 1s infinite; }
+  .kb .k.newk { outline: 3px dashed var(--ok); outline-offset: 1px; }
+  .kb .k.down { transform: translateY(2px); border-bottom-width: 1px; filter: brightness(.92); }
+  .kb .k.blank { opacity: .45; }
+  @keyframes pulse { 50% { outline-color: transparent; } }
+  @media (max-width: 900px) { .kb { --u: 38px; } .kb .k { font-size: 14px; } }
+
+  /* ---------- Etapas ---------- */
+  .stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .stage { text-align: left; border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 14px; position: relative; box-shadow: var(--shadow); }
+  .stage .n { font-size: 12px; color: var(--muted); }
+  .stage .t { font-weight: 600; margin: 4px 0; }
+  .stage .keys { font-family: var(--mono); color: var(--muted); font-size: 14px; min-height: 18px; }
+  .stage .stars { color: var(--gold); letter-spacing: 2px; margin-top: 6px; }
+  .stage.cur { border: 2px solid var(--accent); }
+  .stage.locked { opacity: .5; cursor: not-allowed; }
+  .stage.locked::after { content: "🔒"; position: absolute; top: 12px; right: 12px; font-size: 14px; }
+
+  /* ---------- Juego ---------- */
+  .game { position: relative; height: 380px; overflow: hidden; border-radius: 16px; background: linear-gradient(var(--card), var(--accent-dim)); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .game .w { position: absolute; font-family: var(--mono); font-size: 24px; padding: 4px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); white-space: pre; }
+  .game .w.tgt { border-color: var(--accent); }
+  .game .w b { color: var(--ok); }
+  .game .w.pop { animation: pop .25s forwards; }
+  .game .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--err-dim); }
+  @keyframes pop { to { transform: scale(1.6); opacity: 0; } }
+  .gstats { display: flex; gap: 22px; margin-bottom: 10px; font-variant-numeric: tabular-nums; align-items: baseline; }
+  .gstats b { font-size: 20px; }
+
+  /* ---------- Progreso ---------- */
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 320px; }
+  .cal div { aspect-ratio: 1; border-radius: 6px; background: var(--border); font-size: 11px; display: grid; place-items: center; color: var(--muted); }
+  .cal div.part { background: var(--accent-dim); color: var(--text); }
+  .cal div.done { background: var(--ok); color: #fff; }
+  .cal div.today { outline: 2px solid var(--accent); }
+  .big { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpis { display: flex; gap: 28px; flex-wrap: wrap; }
+  .kpis div small { display: block; color: var(--muted); font-size: 13px; }
+  .weak { display: flex; gap: 10px; flex-wrap: wrap; }
+  .weak span { font-family: var(--mono); font-size: 20px; padding: 6px 12px; border-radius: 10px; background: var(--err-dim); }
+  .weak span small { font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: var(--muted); margin-left: 6px; }
+
+  /* ---------- Ajustes ---------- */
+  .set { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+  .set:last-child { border-bottom: 0; }
+  select, input[type=checkbox] { font: inherit; }
+  select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+  input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+
+  /* ---------- Tarjeta intermedia ---------- */
+  .interstitial { max-width: 760px; margin: 20px auto; text-align: center; }
+  .interstitial .emoji { font-size: 54px; }
+  .interstitial .body { text-align: left; margin: 14px 0 18px; }
+  .interstitial .stars { color: var(--gold); font-size: 34px; letter-spacing: 6px; }
+  .result { display: flex; justify-content: center; gap: 34px; margin: 10px 0; flex-wrap: wrap; }
+  .result div small { display: block; color: var(--muted); }
+  .result div b { font-size: 28px; font-variant-numeric: tabular-nums; }
+
+  #cap { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 12px; max-width: 90vw; z-index: 20; display: none; box-shadow: var(--shadow); }
+  .toast.on { display: block; }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 30; pointer-events: none; animation: fall linear forwards; border-radius: 2px; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  details summary { cursor: pointer; font-weight: 600; }
+  ul { line-height: 1.6; padding-left: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="k">ñ</span>Teclea</div>
+  <nav>
+    <button data-go="home" class="on">Hoy</button>
+    <button data-go="map">Etapas</button>
+    <button data-go="stats">Progreso</button>
+    <button data-go="settings">Ajustes</button>
+  </nav>
+  <div class="streak" title="Días seguidos practicando"><span>🔥</span><span id="streakN">0</span></div>
+</header>
+
+<main>
+  <!-- HOY -->
+  <section id="v-home" class="on">
+    <div class="grid2">
+      <div class="card">
+        <div class="muted" id="homeStageN"></div>
+        <h1 id="homeStageT"></h1>
+        <p id="homeMsg" class="muted"></p>
+        <div class="bar" style="margin:14px 0 6px"><i id="homeBar"></i></div>
+        <div class="muted" style="font-size:13px" id="homeBarTxt"></div>
+        <div class="row" style="margin-top:20px">
+          <button class="btn" id="btnSession">Empezar la sesión de hoy</button>
+          <span class="muted" style="font-size:14px">o pulsa <kbd>Intro</kbd></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Las últimas 4 semanas</h3>
+        <div class="cal" id="homeCal"></div>
+        <p class="muted" style="font-size:13px;margin-bottom:0">Verde: sesión completa · Rosa: práctica parcial</p>
+      </div>
+    </div>
+    <div class="card">
+      <details id="posture">
+        <summary>Antes de empezar: postura y reglas de oro</summary>
+        <ul>
+          <li>Siéntate recto, con los pies apoyados y las muñecas relajadas, sin apoyarlas sobre el teclado mientras escribes.</li>
+          <li>Los índices descansan sobre <kbd>F</kbd> y <kbd>J</kbd>: tienen un pequeño relieve para encontrarlas sin mirar.</li>
+          <li>Cada dedo tiene sus teclas (mira los colores del teclado en pantalla) y siempre vuelve a su sitio en la fila central.</li>
+          <li>Mira la pantalla, no las manos. Al principio irás despacio: es normal. <b>Primero precisión, después velocidad.</b></li>
+          <li>El espacio se pulsa con el pulgar. Las mayúsculas, con la tecla <kbd>⇧</kbd> de la mano contraria a la letra.</li>
+          <li>Diez minutos cada día valen más que una hora de golpe una vez por semana.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="card">
+      <h3>Cómo es cada sesión de 10 minutos</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px">
+        <div><b>1 · Calentamiento</b><br><span class="muted">Teclas que ya conoces, con más peso para las que más fallas.</span></div>
+        <div><b>2 · Lección</b><br><span class="muted">Teclas nuevas de tu etapa. Si llegas a la meta, se abre la siguiente.</span></div>
+        <div><b>3 · Juego</b><br><span class="muted">«Lluvia de palabras»: escríbelas antes de que toquen el suelo.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ETAPAS -->
+  <section id="v-map">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <div><h2 style="margin:0">Etapas</h2><span class="muted">Pulsa una etapa abierta para practicarla por libre (5 minutos).</span></div>
+      <button class="btn sec" id="btnFreeGame">🌧️ Jugar a «Lluvia de palabras»</button>
+    </div>
+    <div class="stages" id="stages"></div>
+  </section>
+
+  <!-- ESCRIBIR -->
+  <section id="v-type">
+    <div class="sessbar" id="sessbar"></div>
+    <div class="typehead">
+      <h2 id="typeTitle"></h2>
+      <div class="live">
+        <span>Tiempo <b id="lvTime">0:00</b></span>
+        <span>Velocidad <b id="lvPpm">0</b> ppm</span>
+        <span>Precisión <b id="lvAcc">100</b>%</span>
+      </div>
+    </div>
+    <div class="linebox" id="linebox">
+      <div id="line"></div>
+      <div class="overlay" id="ovType">⏸ En pausa<br><small class="muted">Haz clic aquí o pulsa <kbd>Esc</kbd> para seguir</small></div>
+    </div>
+    <div class="nextline" id="nextline"></div>
+    <div class="hint" id="hint"></div>
+    <div id="kbType"></div>
+    <div class="toolbar">
+      <button class="btn sec small" id="btnPause">Pausa (Esc)</button>
+      <button class="btn sec small" id="btnQuit">Terminar</button>
+    </div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="v-game">
+    <div class="sessbar" id="sessbar2"></div>
+    <div class="gstats">
+      <h2 style="margin:0">🌧️ Lluvia de palabras</h2>
+      <span>Puntos <b id="gScore">0</b></span>
+      <span>Racha <b id="gCombo">x1</b></span>
+      <span>Vidas <b id="gLives">❤️❤️❤️</b></span>
+      <span style="margin-left:auto">Tiempo <b id="gTime">0:00</b></span>
+    </div>
+    <div class="game" id="game">
+      <div class="ground"></div>
+      <div class="overlay" id="ovGame">⏸ En pausa<br><small class="muted">Haz clic aquí o pulsa <kbd>Esc</kbd> para seguir</small></div>
+    </div>
+    <div class="hint" id="ghint"></div>
+    <div id="kbGame"></div>
+  </section>
+
+  <!-- TARJETA INTERMEDIA -->
+  <section id="v-card">
+    <div class="card interstitial">
+      <div class="emoji" id="cEmoji"></div>
+      <h1 id="cTitle"></h1>
+      <div class="body" id="cBody"></div>
+      <div id="cKb"></div>
+      <div class="row" style="justify-content:center;margin-top:18px">
+        <button class="btn sec" id="cBtn2" style="display:none"></button>
+        <button class="btn" id="cBtn"></button>
+      </div>
+      <p class="muted" style="font-size:13px">Pulsa <kbd>Intro</kbd> para continuar</p>
+    </div>
+  </section>
+
+  <!-- PROGRESO -->
+  <section id="v-stats">
+    <div class="card">
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Velocidad por día (ppm)</h3>
+        <div id="chart"></div>
+      </div>
+      <div class="card">
+        <h3>Calendario</h3>
+        <div class="cal" id="statsCal"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Teclas que más te cuestan</h3>
+      <div class="weak" id="weak"></div>
+      <p class="muted" style="font-size:13px;margin-bottom:0">El calentamiento de cada sesión practica más estas teclas.</p>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="v-settings">
+    <div class="card">
+      <h2>Ajustes</h2>
+      <div class="set"><div>Duración de la sesión diaria</div>
+        <select id="sMinutes"><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option></select></div>
+      <div class="set"><div>Mostrar el teclado en pantalla<br><small class="muted">Cuando ya no lo necesites, quítalo para no mirar.</small></div><input type="checkbox" id="sKb"></div>
+      <div class="set"><div>Colores de los dedos en el teclado</div><input type="checkbox" id="sColors"></div>
+      <div class="set"><div>Sonidos (fallo, acierto de palabra, etapa superada)</div><input type="checkbox" id="sSound"></div>
+      <div class="set"><div>Clic suave en cada tecla correcta</div><input type="checkbox" id="sClick"></div>
+      <div class="set"><div>Borrar todo el progreso<br><small class="muted">No se puede deshacer.</small></div><button class="btn sec small" id="sReset">Borrar</button></div>
+    </div>
+    <div class="card">
+      <h3>Tu teclado</h3>
+      <p>Teclea está pensada para el teclado <b>español (España)</b> del iMac. Comprueba en <b>Ajustes del Sistema → Teclado → Fuentes de entrada</b> que está seleccionada la distribución <b>Español – ISO</b> (o «Español»). Con otra distribución, letras como la ñ o la tilde estarán en otro sitio.</p>
+      <p class="muted">Las teclas en blanco del teclado en pantalla no se usan en las lecciones.</p>
+    </div>
+    <div class="card">
+      <h3>Privacidad</h3>
+      <p class="muted" style="margin:0">Tu progreso se guarda solo en este Mac (almacenamiento local del navegador). No se envía nada a ningún servidor.</p>
+    </div>
+  </section>
+</main>
+
+<input id="cap" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Zona de escritura">
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+"use strict";
+
+/* =====================================================================
+   DATOS: teclado, etapas y vocabulario
+   ===================================================================== */
+
+// Dedos: 0 meñique izq · 1 anular izq · 2 corazón izq · 3 índice izq · 4 pulgares
+//        5 índice der · 6 corazón der · 7 anular der · 8 meñique der
+var FINGERS = ["meñique izquierdo", "anular izquierdo", "corazón izquierdo", "índice izquierdo", "pulgar",
+               "índice derecho", "corazón derecho", "anular derecho", "meñique derecho"];
+
+// Teclado español (ISO) de Apple. [code, normal, con mayúscula, dedo, ancho, tipo]
+var KB = [
+  [["Backquote","","",0,1,"blank"],["Digit1","1","!",0],["Digit2","2","\"",1],["Digit3","3","·",2],["Digit4","4","$",3],["Digit5","5","%",3],
+   ["Digit6","6","&",3],["Digit7","7","/",5],["Digit8","8","(",6],["Digit9","9",")",7],["Digit0","0","=",8],["Minus","'","?",8],["Equal","¡","¿",8],["Backspace","⌫","",8,1.5,"mod"]],
+  [["Tab","⇥","",0,1.5,"mod"],["KeyQ","q","Q",0],["KeyW","w","W",1],["KeyE","e","E",2],["KeyR","r","R",3],["KeyT","t","T",3],["KeyY","y","Y",5],
+   ["KeyU","u","U",5],["KeyI","i","I",6],["KeyO","o","O",7],["KeyP","p","P",8],["BracketLeft","`","^",8],["BracketRight","+","*",8],["Enter","⏎","",8,1,"mod"]],
+  [["CapsLock","⇪","",0,1.75,"mod"],["KeyA","a","A",0],["KeyS","s","S",1],["KeyD","d","D",2],["KeyF","f","F",3,1,"home"],["KeyG","g","G",3],["KeyH","h","H",5],
+   ["KeyJ","j","J",5,1,"home"],["KeyK","k","K",6],["KeyL","l","L",7],["Semicolon","ñ","Ñ",8],["Quote","´","¨",8],["Backslash","ç","Ç",8],["Enter2","","",8,0.75,"mod"]],
+  [["ShiftLeft","⇧","",0,1.25,"mod"],["IntlBackslash","","",0,1,"blank"],["KeyZ","z","Z",0],["KeyX","x","X",1],["KeyC","c","C",2],["KeyV","v","V",3],["KeyB","b","B",3],
+   ["KeyN","n","N",5],["KeyM","m","M",5],["Comma",",",";",6],["Period",".",":",7],["Slash","-","_",8],["ShiftRight","⇧","",8,2.25,"mod"]],
+  [["Fn","fn","",0,1,"mod"],["ControlLeft","⌃","",0,1,"mod"],["AltLeft","⌥","",0,1,"mod"],["MetaLeft","⌘","",4,1.25,"mod"],["Space","","",4,6,"space"],
+   ["MetaRight","⌘","",4,1.25,"mod"],["AltRight","⌥","",8,1,"mod"],["Arrows","","",8,2,"mod"]]
+];
+
+var CHARMAP = {};
+KB.forEach(function (row) { row.forEach(function (k) {
+  if (k[5] === "mod" || k[5] === "blank") return;
+  if (k[1]) CHARMAP[k[1]] = { code: k[0], shift: false, f: k[3] };
+  if (k[2]) CHARMAP[k[2]] = { code: k[0], shift: true, f: k[3] };
+}); });
+CHARMAP[" "] = { code: "Space", shift: false, f: 4 };
+
+var ACC = { "á":"a","é":"e","í":"i","ó":"o","ú":"u","Á":"A","É":"E","Í":"I","Ó":"O","Ú":"U" };
+var DIER = { "ü":"u","Ü":"U" };
+// Secuencia de teclas para escribir un carácter (las tildes son teclas «muertas»: primero ´ y luego la vocal)
+function keySeq(ch) {
+  if (ACC[ch]) return [CHARMAP["´"], CHARMAP[ACC[ch]]];
+  if (DIER[ch]) return [CHARMAP["¨"], CHARMAP[DIER[ch]]];
+  return CHARMAP[ch] ? [CHARMAP[ch]] : [];
+}
+
+var STAGES = [
+  { t: "Posición base: F y J", keys: "fj", ppm: 5,
+    tip: "Coloca los índices sobre <kbd>F</kbd> y <kbd>J</kbd> (notarás un relieve). El resto de dedos descansan a los lados: <kbd>A S D</kbd> y <kbd>K L Ñ</kbd>. El espacio, con el pulgar." },
+  { t: "D y K", keys: "dk", ppm: 6, tip: "Dedos corazón. Sin mirar: la pantalla te dice qué dedo usar." },
+  { t: "S y L", keys: "sl", ppm: 7, tip: "Dedos anulares. Mantén los índices quietos sobre F y J." },
+  { t: "A y Ñ", keys: "añ", ppm: 8, tip: "Meñiques. ¡Con esta etapa ya puedes escribir palabras como «sala» o «lasaña»!" },
+  { t: "G y H", keys: "gh", ppm: 9, tip: "Los índices se estiran hacia el centro y vuelven enseguida a F y J. Ya dominas la fila central." },
+  { t: "E e I", keys: "ei", ppm: 10, tip: "Primera excursión a la fila de arriba: sube el dedo corazón y vuelve a casa." },
+  { t: "R y O", keys: "ro", ppm: 10, tip: "<kbd>R</kbd> con el índice izquierdo; <kbd>O</kbd> con el anular derecho." },
+  { t: "T y U", keys: "tu", ppm: 11, tip: "<kbd>T</kbd> con el índice izquierdo (se estira); <kbd>U</kbd> con el índice derecho." },
+  { t: "C y N", keys: "cn", ppm: 11, tip: "Bajamos a la fila inferior: <kbd>C</kbd> con el corazón izquierdo y <kbd>N</kbd> con el índice derecho." },
+  { t: "M y P", keys: "mp", ppm: 12, tip: "<kbd>M</kbd> con el índice derecho; <kbd>P</kbd> con el meñique derecho." },
+  { t: "V y B", keys: "vb", ppm: 12, tip: "Las dos con el índice izquierdo. <kbd>B</kbd> está lejos: estira y vuelve a F." },
+  { t: "Y y Q", keys: "yq", ppm: 13, tip: "<kbd>Y</kbd> con el índice derecho; <kbd>Q</kbd> con el meñique izquierdo." },
+  { t: "Z, X y W", keys: "zxw", ppm: 13, tip: "<kbd>Z</kbd> meñique izquierdo, <kbd>X</kbd> y <kbd>W</kbd> anular izquierdo. ¡Ya tienes todo el abecedario!" },
+  { t: "Coma y punto", keys: ",.", ppm: 13, tip: "La coma con el corazón derecho y el punto con el anular derecho. Después de cada una va un espacio." },
+  { t: "Mayúsculas", keys: "", upper: true, ppm: 13,
+    tip: "Mantén pulsada <kbd>⇧</kbd> con el meñique de la <b>otra</b> mano y pulsa la letra. Por ejemplo: <kbd>⇧</kbd> derecha + <kbd>A</kbd>; <kbd>⇧</kbd> izquierda + <kbd>L</kbd>." },
+  { t: "Tildes y diéresis", keys: "áéíóúü", ppm: 12,
+    tip: "La tilde se pone <b>antes</b>: pulsa <kbd>´</kbd> (a la derecha de la Ñ, meñique derecho), suelta, y luego la vocal. Para la ü: <kbd>⇧</kbd> + <kbd>´</kbd> y luego la u." },
+  { t: "Signos ¿? ¡! ; :", keys: "¿?¡!;:", ppm: 12,
+    tip: "<kbd>¿</kbd> y <kbd>¡</kbd> están en la tecla de la derecha del 0 y del ' (meñique derecho). <kbd>?</kbd> es <kbd>⇧</kbd> + <kbd>'</kbd>; <kbd>¿</kbd> es <kbd>⇧</kbd> + <kbd>¡</kbd>; <kbd>;</kbd> y <kbd>:</kbd> son <kbd>⇧</kbd> + coma y <kbd>⇧</kbd> + punto." },
+  { t: "Números", keys: "1234567890", ppm: 12, tip: "La fila de números. Cada dedo sube en vertical desde su tecla de la fila central." },
+  { t: "Textos completos", keys: "", text: true, ppm: 16, tip: "Refranes y frases reales con todo lo aprendido. Mantén el ritmo constante, sin prisas." },
+  { t: "Maestría", keys: "", text: true, ppm: 22, tip: "Sin teclas nuevas: a ganar fluidez. Prueba a ocultar el teclado en pantalla (Ajustes)." }
+];
+var MIN_ACC = 90;          // precisión mínima para superar una etapa (%)
+var MIN_KEYS = 60;         // pulsaciones mínimas en la lección para evaluarla
+
+var WORDS = ("a la las da das dada sal sala salas ala alas faja fajas falda faldas salsa salsas daña dañas saña lasaña lasañas gala galas " +
+"halla hallas hada hadas gas llaga llagas saga sagas daga dagas ha has hala alhaja alhajas alga algas gafas falla fallas salga salgas " +
+"halaga halagas haga hagas el de del se si le les lee sed sea seas fe fea feas fiel fila filas fija fijas hija hijas idea ideas isla islas " +
+"dedal sede silla sillas sigla llega llegas llegada deja dejas fallida gel geles jefe jefes eje ejes ella ellas elige eliges legal legales " +
+"oro ora rosa rosas loro loros ola olas hola sol solo sola rojo roja rojas ojo ojos oreja orejas dedo dedos lado lados gorro gorra hora horas " +
+"raro rara leer lees reloj relojes señor señora señores sierra sierras regla reglas regalo regalos hielo jarra jarras fresa fresas risa risas " +
+"rio dijo hago digo idioma idiomas foro desde ese esa eso esos esas el los lo ser lejos solo gallo gallos hilo hilos sello sellos " +
+"tu su sus uno una unas unos todo toda todos todas tarde tardes tela telas tiro tierra tierras fruta frutas gato gatos tigre tigres agua " +
+"gusto otro otra otros tortuga tortugas fuerte fuertes fuego fuegos huerto huertos huella fiesta fiestas foto fotos jugar juego juegos " +
+"lugar lugares suelo suelta ruta rutas tejado tejados alto alta altos estudio estudia estrella estrellas resto rato ratos este esta estos " +
+"casa casas cosa cosas cena cenar noche noches nada nadie nunca nota notas cinco once dice dicen hace hacen cine centro canto canta cantar " +
+"cuento cuentos cocina cocinar luna lunas conejo conejos cielo cielos nido nidos ciudad ciudades cerca tienda tiendas tiene tienen tienes " +
+"saca sacar seco seca diente dientes cuchara cuchillo hacia tren trenes leche aceite clase clases noticia noticias cuatro escuela " +
+"mesa mesas mano manos mar mares madre madres padre padres pan pato patos pera peras papel papeles mapa mapas perro perros mismo misma " +
+"primero primera puerta puertas planta plantas tiempo mundo mucho mucha muchos mujer mujeres camino caminos campo campos piano pianos " +
+"cama camas pelota pelotas sopa sopas paloma palomas momento momentos persona personas mapa amigo amiga amigos amigas manta montar " +
+"vaca vacas verde verdes vida vidas vino viento volver beber bebe bola bolas barco barcos boca bocas libro libros nube nubes bueno buena " +
+"buenos abuelo abuela abuelos vaso vasos ventana ventanas viaje viajes nieve verano invierno bosque bosques lobo lobos burro burros " +
+"caballo caballos hombre hombres pueblo pueblos bici bonito bonita sombra sombrero barro nombre nombres trabajo trabajar " +
+"yo ya muy hoy rey reyes playa playas mayo ayer ayuda ayudar que quien queso quesos quiero parque parques equipo arroyo leyes joya joyas " +
+"yema yegua payaso hoyo mayor mayores siempre quedar quince querer " +
+"zapato zapatos zorro zorros luz nariz feliz vez veces azul azules taza tazas cerveza manzana manzanas plaza plazas tiza abrazo brazo brazos " +
+"mezcla examen exacto texto textos taxi kiwi web zona zonas pez peces voz cruz lazo marzo zumo calabaza " +
+"árbol árboles lápiz café sofá también está están más sí él mamá papá jardín canción camión ratón corazón música médico pájaro número " +
+"teléfono rápido fácil difícil último película miércoles sábado lápices días día tía río ríos país maíz búho cigüeña pingüino pingüinos " +
+"vergüenza acción lección después aquí allí así montón jamás según tenía había mañana español").split(/\s+/);
+WORDS = WORDS.filter(function (w, i) { return w && WORDS.indexOf(w) === i; });
+
+var NAMES = ["Ana","Luis","Marta","Pedro","Elena","Carlos","Pablo","Sara","Jorge","Laura","Madrid","Sevilla","Valencia","Alicante","Bilbao",
+  "Toledo","Lugo","Murcia","Elche","Teruel","Cuenca","Soria","Zamora","Burgos","Lucía","Jaén","Cádiz","Málaga","España","Inés","Raúl"];
+
+var TEXTS = [
+  "A quien madruga, Dios le ayuda.", "Más vale tarde que nunca.", "No hay mal que por bien no venga.", "Poco a poco se va lejos.",
+  "En boca cerrada no entran moscas.", "Quien busca, encuentra.", "La práctica hace al maestro.", "Ojos que no ven, corazón que no siente.",
+  "Cada día se aprende algo nuevo.", "Al mal tiempo, buena cara.", "Más vale prevenir que curar.", "El que la sigue, la consigue.",
+  "Perro ladrador, poco mordedor.", "A buen entendedor, pocas palabras bastan.", "Dime con quién andas y te diré quién eres.",
+  "No por mucho madrugar amanece más temprano.", "Cuando el río suena, agua lleva.", "De tal palo, tal astilla.",
+  "Agua que no has de beber, déjala correr.", "Hablando se entiende la gente.", "Querer es poder.",
+  "Caminante, no hay camino, se hace camino al andar.", "Despacio y buena letra.", "Quien tiene un amigo tiene un tesoro.",
+  "¿Qué tal estás hoy?", "¡Qué bien escribes ya!", "¿Cuántas teclas conoces?", "¡Sigue así, vas muy bien!",
+  "¿Has practicado hoy diez minutos?", "¡Enhorabuena por tu constancia!", "¿Miras la pantalla o el teclado?",
+  "La semana tiene 7 días.", "Un año tiene 12 meses y 365 días.", "El agua hierve a 100 grados.", "Un día tiene 24 horas.",
+  "Hoy he escrito 20 palabras en 1 minuto.", "Mi teclado tiene una tecla para la ñ."
+];
+
+/* =====================================================================
+   ESTADO GUARDADO
+   ===================================================================== */
+var STORE = "teclea_v1";
+var P = (function () {
+  var def = { stage: 0, stars: {}, days: {}, keys: {}, best: { game: 0 },
+              settings: { minutes: 10, kb: true, colors: true, sound: true, click: false } };
+  try {
+    var s = JSON.parse(localStorage.getItem(STORE));
+    if (s && typeof s === "object") {
+      for (var k in def) if (!(k in s)) s[k] = def[k];
+      for (var k2 in def.settings) if (!(k2 in s.settings)) s.settings[k2] = def.settings[k2];
+      return s;
+    }
+  } catch (e) {}
+  return def;
+})();
+function save() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} }
+
+function dayKey(d) { d = d || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function today() { var k = dayKey(); if (!P.days[k]) P.days[k] = { sec: 0, chars: 0, keys: 0, errs: 0, active: 0, done: false }; return P.days[k]; }
+function streak() {
+  var n = 0, d = new Date();
+  var ok = function (x) { var r = P.days[dayKey(x)]; return r && r.done; };
+  if (!ok(d)) d.setDate(d.getDate() - 1);
+  while (ok(d)) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+var $ = function (id) { return document.getElementById(id); };
+function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+function fmt(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
+function stars(n) { return "★★★".slice(0, n) + "☆☆☆".slice(0, 3 - n); }
+function ppmOf(chars, active) { return active > 0 ? Math.round((chars / 5) / (active / 60)) : 0; }
+function accOf(keys, errs) { return keys > 0 ? Math.round(100 * (keys - errs) / keys) : 100; }
+
+var toastT;
+function toast(msg, ms) {
+  var t = $("toast"); t.innerHTML = msg; t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, ms || 3500);
+}
+
+// Sonidos generados (sin archivos)
+var AC = null;
+function beep(freq, dur, type, vol) {
+  if (!P.settings.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+var snd = {
+  err: function () { beep(180, 0.12, "triangle", 0.06); },
+  click: function () { if (P.settings.click) beep(900, 0.03, "square", 0.012); },
+  word: function () { beep(660, 0.08, "sine", 0.04); setTimeout(function () { beep(880, 0.08, "sine", 0.04); }, 70); },
+  win: function () { [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { beep(f, 0.18, "sine", 0.05); }, i * 110); }); },
+  lose: function () { beep(300, 0.2, "triangle", 0.05); setTimeout(function () { beep(220, 0.3, "triangle", 0.05); }, 150); }
+};
+
+function confetti() {
+  var cols = ["#f3c6c2", "#c9e4c5", "#bfe0e6", "#dccbef", "#f3ebb0", "#c98f82", "#d9a441"];
+  for (var i = 0; i < 70; i++) {
+    var d = document.createElement("div"); d.className = "confetti";
+    d.style.left = Math.random() * 100 + "vw"; d.style.background = rnd(cols);
+    d.style.animationDuration = (1.6 + Math.random() * 1.6) + "s"; d.style.animationDelay = Math.random() * 0.4 + "s";
+    document.body.appendChild(d);
+    setTimeout(function (el) { el.remove(); }.bind(null, d), 3800);
+  }
+}
+
+/* =====================================================================
+   GENERADORES DE TEXTO
+   ===================================================================== */
+function stageInfo(i) {
+  var letters = "", s = { upper: false, acc: false, punct: false, signs: false, nums: false };
+  for (var j = 0; j <= i && j < STAGES.length; j++) {
+    var st = STAGES[j];
+    if (/^[a-zñ]+$/.test(st.keys)) letters += st.keys;
+  }
+  s.letters = letters;
+  s.punct = i >= 13; s.upper = i >= 14; s.acc = i >= 15; s.signs = i >= 16; s.nums = i >= 17; s.text = i >= 18;
+  var set = {};
+  letters.split("").forEach(function (c) { set[c] = 1; if (s.upper) set[c.toUpperCase()] = 1; });
+  if (s.punct) { set[","] = 1; set["."] = 1; }
+  if (s.acc) "áéíóúü".split("").forEach(function (c) { set[c] = 1; if (s.upper) set[c.toUpperCase()] = 1; });
+  if (s.signs) "¿?¡!;:".split("").forEach(function (c) { set[c] = 1; });
+  if (s.nums) "1234567890".split("").forEach(function (c) { set[c] = 1; });
+  set[" "] = 1;
+  s.set = set;
+  s.ok = function (w) { for (var k = 0; k < w.length; k++) if (!set[w[k]]) return false; return true; };
+  s.words = WORDS.filter(s.ok);
+  return s;
+}
+
+function drill(chars, len) {
+  var out = [], line = "";
+  while (line.length < len) {
+    var n = 2 + Math.floor(Math.random() * 3), g = "";
+    if (Math.random() < 0.35) { var c = rnd(chars); g = c + c + (Math.random() < 0.5 ? c : ""); }
+    else for (var i = 0; i < n; i++) g += rnd(chars);
+    out.push(g); line = out.join(" ");
+  }
+  return line;
+}
+
+function pickWords(pool, focus, len) {
+  var out = [], last = "", focusPool = focus ? pool.filter(function (w) {
+    for (var i = 0; i < focus.length; i++) if (w.indexOf(focus[i]) >= 0) return true; return false; }) : [];
+  var guard = 0;
+  while (out.join(" ").length < len && guard++ < 200) {
+    var src = (focusPool.length >= 3 && Math.random() < 0.6) ? focusPool : pool;
+    var w = rnd(src); if (w === last) continue;
+    out.push(w); last = w;
+  }
+  return out;
+}
+
+function sentence(info, focus) {
+  if (info.text && Math.random() < 0.55) {
+    var t = TEXTS.filter(info.ok);
+    if (t.length) return rnd(t) + (Math.random() < 0.5 ? " " + rnd(t) : "");
+  }
+  var ws = pickWords(info.words, focus, 34 + Math.floor(Math.random() * 16));
+  if (info.upper) {
+    var names = NAMES.filter(info.ok);
+    if (names.length && Math.random() < 0.6) ws.splice(1 + Math.floor(Math.random() * ws.length), 0, rnd(names));
+  }
+  if (info.nums && Math.random() < 0.7) ws.splice(Math.floor(Math.random() * ws.length), 0, String(Math.floor(Math.random() * (Math.random() < 0.3 ? 2030 : 100))));
+  if (info.punct && ws.length > 3 && Math.random() < 0.6) { var p = 1 + Math.floor(Math.random() * (ws.length - 2)); ws[p] += info.signs && Math.random() < 0.3 ? ";" : ","; }
+  var s = ws.join(" ");
+  if (info.upper) s = s.charAt(0).toUpperCase() + s.slice(1);
+  if (info.signs && Math.random() < 0.4) return Math.random() < 0.5 ? "¿" + s + "?" : "¡" + s + "!";
+  return info.punct ? s + "." : s;
+}
+
+function lessonLine(stageIdx, n) {
+  var st = STAGES[stageIdx], info = stageInfo(stageIdx);
+  var newKeys = st.keys ? st.keys.split("") : [];
+  var drillable = newKeys.filter(function (c) { return CHARMAP[c] || ACC[c] || DIER[c]; });
+  // Primera línea: ejercicio de teclas nuevas (con las anclas F y J)
+  if (n === 0 && drillable.length && /^[a-zñ]+$/.test(st.keys)) return drill(drillable.concat(drillable, ["f", "j"]), 36);
+  if (info.punct) return sentence(info, newKeys);
+  if (info.words.length < 8) {
+    var pool = info.letters.split(""); return drill(newKeys.concat(newKeys, pool), 40);
+  }
+  return pickWords(info.words, newKeys, 40 + Math.floor(Math.random() * 12)).join(" ");
+}
+
+function weakKeys(info) {
+  var list = [];
+  for (var c in P.keys) {
+    var r = P.keys[c]; if (r[0] + r[1] < 12) continue;
+    if (info && !info.set[c]) continue;
+    list.push({ c: c, rate: r[1] / (r[0] + r[1]), n: r[0] + r[1] });
+  }
+  list.sort(function (a, b) { return b.rate - a.rate; });
+  return list.filter(function (x) { return x.rate > 0.04 && x.c !== " "; });
+}
+
+function warmLine(stageIdx) {
+  var i = Math.max(0, stageIdx - 1), info = stageInfo(i);
+  var weak = weakKeys(info).slice(0, 3).map(function (x) { return x.c; });
+  if (info.punct) return sentence(info, weak);
+  if (info.words.length < 8) return drill(info.letters.split("").concat(weak, weak), 40);
+  return pickWords(info.words, weak, 44).join(" ");
+}
+
+/* =====================================================================
+   TECLADO EN PANTALLA
+   ===================================================================== */
+function buildKb(container) {
+  var kb = document.createElement("div"); kb.className = "kb";
+  KB.forEach(function (row) {
+    var r = document.createElement("div"); r.className = "r";
+    row.forEach(function (k) {
+      var d = document.createElement("div"); d.className = "k";
+      d.dataset.code = k[0];
+      d.style.width = "calc(var(--u) * " + (k[4] || 1) + ")";
+      if (k[5]) d.classList.add(k[5] === "home" ? "home" : k[5]);
+      if (k[5] !== "mod" && k[5] !== "blank") { d.dataset.f = k[3]; d.style.setProperty("--fc", "var(--f" + k[3] + ")"); }
+      var base = k[1], sh = k[2];
+      if (/^[a-zñç]$/.test(base)) d.innerHTML = esc(base.toUpperCase());
+      else if (sh) d.innerHTML = "<small>" + esc(sh) + "</small>" + esc(base);
+      else d.innerHTML = esc(base);
+      r.appendChild(d);
+    });
+    kb.appendChild(r);
+  });
+  container.innerHTML = ""; container.appendChild(kb);
+  return kb;
+}
+var kbType = buildKb($("kbType")), kbGame = buildKb($("kbGame"));
+function kbApplySettings() {
+  [kbType, kbGame].forEach(function (kb) { kb.classList.toggle("colors", P.settings.colors); kb.parentNode.style.display = P.settings.kb ? "" : "none"; });
+}
+function kbMark(kb, cls, codes) {
+  kb.querySelectorAll("." + cls).forEach(function (e) { e.classList.remove(cls); });
+  (codes || []).forEach(function (c) { var e = kb.querySelector('[data-code="' + c + '"]'); if (e) e.classList.add(cls); });
+}
+// Teclas a resaltar para el carácter esperado (step: 0 = primera tecla, 1 = después de la tecla muerta)
+function codesFor(ch, step) {
+  var seq = keySeq(ch); if (!seq.length) return { codes: [], k: null };
+  var k = seq[Math.min(step, seq.length - 1)], codes = [k.code];
+  if (k.shift) codes.push(k.f <= 3 ? "ShiftRight" : "ShiftLeft");
+  return { codes: codes, k: k, seq: seq };
+}
+function hintHtml(ch, step) {
+  if (ch === undefined) return "";
+  var r = codesFor(ch, step); if (!r.k) return "";
+  var name = ch === " " ? "espacio" : ch;
+  var h = "<span>Siguiente: <b>" + esc(name) + "</b></span><span class='dot' style='background:var(--f" + r.k.f + ")'></span><span>" + FINGERS[r.k.f] + "</span>";
+  if (r.k.shift) h += "<span class='muted'>+ <kbd>⇧</kbd> " + (r.k.f <= 3 ? "derecha (meñique derecho)" : "izquierda (meñique izquierdo)") + "</span>";
+  if (r.seq.length > 1 && step === 0) h += "<span class='muted'>· primero <kbd>" + (DIER[ch] ? "⇧ + ´" : "´") + "</kbd>, luego la vocal</span>";
+  return h;
+}
+
+/* =====================================================================
+   NAVEGACIÓN
+   ===================================================================== */
+var view = "home";
+function show(v) {
+  view = v;
+  document.querySelectorAll("main > section").forEach(function (s) { s.classList.toggle("on", s.id === "v-" + v); });
+  document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.go === v); });
+  if (v === "home") renderHome();
+  if (v === "map") renderMap();
+  if (v === "stats") renderStats();
+  if (v === "settings") renderSettings();
+  if (v === "type" || v === "game") setTimeout(focusCap, 30);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(function (b) {
+  b.addEventListener("click", function () { if (busy() && !confirm("¿Dejar el ejercicio? Se guardará lo que llevas.")) return; abortAll(); show(b.dataset.go); });
+});
+function busy() { return (view === "type" && T && !T.ended) || (view === "game" && G && !G.over) || (view === "card" && S); }
+
+/* ---------- Tarjeta intermedia ---------- */
+var cardCb = null, cardCb2 = null, cardReadyAt = 0;
+function card(o) {
+  $("cEmoji").textContent = o.emoji || "";
+  $("cTitle").innerHTML = o.title || "";
+  $("cBody").innerHTML = o.body || "";
+  $("cBtn").textContent = o.btn || "Continuar";
+  cardCb = o.cb;
+  $("cBtn2").style.display = o.btn2 ? "" : "none";
+  $("cBtn2").textContent = o.btn2 || ""; cardCb2 = o.cb2 || null;
+  $("cKb").innerHTML = "";
+  if (o.keys) {
+    var kb = buildKb($("cKb")); kb.classList.toggle("colors", P.settings.colors);
+    kbMark(kb, "newk", o.keys);
+  }
+  cardReadyAt = performance.now() + 700; // evita saltarse la tarjeta si se sigue tecleando
+  show("card");
+  $("cBtn").focus();
+}
+$("cBtn").addEventListener("click", function () { if (performance.now() < cardReadyAt) return; var f = cardCb; cardCb = null; if (f) f(); });
+$("cBtn2").addEventListener("click", function () { if (performance.now() < cardReadyAt) return; var f = cardCb2; cardCb2 = null; if (f) f(); });
+
+/* =====================================================================
+   SESIÓN DIARIA
+   ===================================================================== */
+var S = null; // sesión en curso
+
+function startSession() {
+  var m = P.settings.minutes, st = P.stage;
+  var phases = [
+    { id: "warm", label: "Calentamiento", sec: Math.round(m * 60 * 0.2) },
+    { id: "lesson", label: "Lección", sec: Math.round(m * 60 * 0.5) },
+    { id: "game", label: "Juego", sec: Math.round(m * 60 * 0.3) }
+  ];
+  // El primer día no hay nada que calentar: ese tiempo va a la lección
+  if (st === 0 && !P.stars[0]) { phases[1].sec += phases[0].sec; phases.shift(); }
+  S = { stage: st, phases: phases, idx: 0, results: {} };
+  runPhase();
+}
+
+function sessbarHtml() {
+  if (!S) return "";
+  return S.phases.map(function (p, i) {
+    var pct = i < S.idx ? 100 : (i === S.idx ? curPhasePct() : 0);
+    return "<div class='" + (i === S.idx ? "on" : "") + "'><small>" + (i + 1) + " · " + p.label + "</small><div class='bar'><i style='width:" + pct + "%'></i></div></div>";
+  }).join("");
+}
+function curPhasePct() {
+  if (view === "game" && G) return Math.min(100, 100 * G.t / G.sec);
+  if (T) return Math.min(100, 100 * T.time / T.sec);
+  return 0;
+}
+
+function runPhase() {
+  var p = S.phases[S.idx];
+  if (!p) return endSession();
+  var st = STAGES[S.stage];
+  if (p.id === "warm") {
+    var weak = weakKeys(stageInfo(Math.max(0, S.stage - 1))).slice(0, 3).map(function (x) { return "<kbd>" + esc(x.c) + "</kbd>"; });
+    card({ emoji: "🤸", title: "Calentamiento", btn: "Empezar",
+      body: "<p>Unos minutos con teclas que ya conoces para que los dedos entren en calor." +
+        (weak.length ? " Hoy repasamos sobre todo: " + weak.join(" ") + "." : "") + "</p><p class='muted'>El tiempo solo corre mientras escribes.</p>",
+      cb: function () { startTyping({ label: "Calentamiento", sec: p.sec, gen: function () { return warmLine(S.stage); }, onEnd: phaseDone }); } });
+  } else if (p.id === "lesson") {
+    var keys = st.keys ? st.keys.split("").map(function (c) { return codesFor(c, keySeq(c).length - 1).codes[0]; }) : [];
+    if (st.upper) keys = ["ShiftLeft", "ShiftRight"];
+    if (/[áéíóúü]/.test(st.keys)) keys.push("Quote");
+    card({ emoji: "🎯", title: "Etapa " + (S.stage + 1) + ": " + st.t, btn: "Empezar la lección", keys: keys,
+      body: "<p>" + st.tip + "</p><p class='muted'>Meta para superar la etapa: <b>" + MIN_ACC + "% de precisión</b> y <b>" + st.ppm +
+        " palabras por minuto</b>. Si fallas una tecla, pulsa la correcta para seguir.</p>",
+      cb: function () { startTyping({ label: "Etapa " + (S.stage + 1) + " · " + st.t, sec: p.sec, stage: S.stage,
+        gen: function (n) { return lessonLine(S.stage, n); }, onEnd: phaseDone }); } });
+  } else if (p.id === "game") {
+    card({ emoji: "🌧️", title: "Lluvia de palabras", btn: "¡A jugar!",
+      body: "<p>Caen palabras: escríbelas antes de que toquen el suelo. Empieza a escribir una y se marcará. Encadena aciertos para multiplicar los puntos. Tienes 3 vidas.</p>",
+      cb: function () { startGame({ sec: p.sec, stage: S.stage, onEnd: phaseDone }); } });
+  }
+}
+
+function phaseDone(res) {
+  var p = S.phases[S.idx];
+  S.results[p.id] = res;
+  if (p.id === "lesson") {
+    var ev = evaluate(S.stage, res);
+    S.idx++;
+    lessonCard(ev, res, function () { runPhase(); }, "Seguir: " + (S.phases[S.idx] ? S.phases[S.idx].label : "resumen"));
+  } else { S.idx++; runPhase(); }
+}
+
+function evaluate(stageIdx, res) {
+  var st = STAGES[stageIdx], ppm = ppmOf(res.chars, res.active), acc = accOf(res.keys, res.errs);
+  var enough = res.keys >= MIN_KEYS;
+  var pass = enough && acc >= MIN_ACC && ppm >= st.ppm;
+  var nst = !pass ? 0 : acc >= 98 ? 3 : acc >= 95 ? 2 : 1;
+  var unlocked = false;
+  if (pass) {
+    P.stars[stageIdx] = Math.max(P.stars[stageIdx] || 0, nst);
+    if (stageIdx === P.stage && P.stage < STAGES.length - 1) { P.stage++; unlocked = true; }
+    save();
+  }
+  return { pass: pass, enough: enough, ppm: ppm, acc: acc, stars: nst, unlocked: unlocked, target: st.ppm };
+}
+
+function lessonCard(ev, res, cb, btn, cb2, btn2) {
+  var body = "<div class='result'><div><small>Velocidad</small><b>" + ev.ppm + "</b> ppm</div><div><small>Precisión</small><b>" + ev.acc +
+    "</b>%</div><div><small>Pulsaciones</small><b>" + res.keys + "</b></div></div>";
+  var title, emoji;
+  if (ev.pass) {
+    emoji = "🏆"; title = "¡Etapa superada! <div class='stars'>" + stars(ev.stars) + "</div>";
+    body += ev.unlocked ? "<p style='text-align:center'>Se ha abierto la <b>etapa " + (P.stage + 1) + ": " + STAGES[P.stage].t + "</b>. La empezarás en tu próxima sesión.</p>" : "";
+    snd.win(); confetti();
+  } else {
+    emoji = "💪"; title = "¡Buen trabajo!";
+    var falta = [];
+    if (!ev.enough) falta.push("practicar un poco más (mínimo " + MIN_KEYS + " pulsaciones)");
+    if (ev.acc < MIN_ACC) falta.push("subir la precisión al " + MIN_ACC + "% (ve más despacio: la velocidad llega sola)");
+    if (ev.ppm < ev.target) falta.push("llegar a " + ev.target + " ppm");
+    body += "<p style='text-align:center'>Para superar la etapa te falta " + falta.join(" y ") + ". Repetiremos esta etapa en la próxima sesión.</p>";
+  }
+  card({ emoji: emoji, title: title, body: body, btn: btn, cb: cb, btn2: btn2, cb2: cb2 });
+}
+
+function endSession() {
+  var d = today(); d.done = true; save();
+  var w = S.results.warm, l = S.results.lesson, g = S.results.game;
+  var chars = 0, active = 0, keys = 0, errs = 0;
+  [w, l].forEach(function (r) { if (r) { chars += r.chars; active += r.active; keys += r.keys; errs += r.errs; } });
+  var msgs = ["Diez minutos al día hacen milagros.", "Mañana, un poquito mejor.", "La constancia es tu superpoder.", "Tus dedos ya saben más que ayer."];
+  card({ emoji: "🌟", title: "¡Sesión completada!",
+    body: "<div class='result'><div><small>Velocidad media</small><b>" + ppmOf(chars, active) + "</b> ppm</div><div><small>Precisión</small><b>" +
+      accOf(keys, errs) + "</b>%</div><div><small>Puntos en el juego</small><b>" + (g ? g.score : 0) + "</b></div><div><small>Racha</small><b>🔥 " + streak() +
+      "</b> días</div></div><p style='text-align:center'>" + rnd(msgs) + " ¡Hasta mañana!</p>",
+    btn: "Volver al inicio", cb: function () { S = null; show("home"); } });
+  S = null;
+  updateStreak();
+}
+
+/* =====================================================================
+   MOTOR DE ESCRITURA
+   ===================================================================== */
+var T = null;
+function startTyping(o) {
+  T = { label: o.label, sec: o.sec, gen: o.gen, onEnd: o.onEnd, stage: o.stage, n: 0,
+        time: 0, active: 0, chars: 0, keys: 0, errs: 0, last: 0, paused: false, ended: false };
+  $("typeTitle").textContent = o.label;
+  $("ovType").classList.remove("on");
+  T.next = T.gen(T.n++);
+  newLine();
+  show("type");
+  kbApplySettings();
+  renderTypeStats();
+}
+function newLine() {
+  T.line = T.next; T.next = T.gen(T.n++);
+  T.pos = 0; T.marks = []; T.bad = false; T.pend = "";
+  renderLine();
+}
+function renderLine() {
+  var h = "";
+  for (var i = 0; i < T.line.length; i++) {
+    var c = T.line[i], cls = "c";
+    if (i < T.pos) cls += T.marks[i] ? " fixed" : " done";
+    else if (i === T.pos) cls += " cur" + (T.bad ? " bad" : "");
+    else cls += " todo";
+    if (c === " ") cls += " sp";
+    h += "<span class='" + cls + "'>" + esc(c) + "</span>";
+  }
+  $("line").innerHTML = h;
+  $("nextline").textContent = T.next;
+  var ch = T.line[T.pos], step = T.pend ? 1 : 0;
+  $("hint").innerHTML = hintHtml(ch, step) + (T.pend ? " <span class='pending'>acento pendiente: " + esc(T.pend) + "</span>" : "");
+  kbMark(kbType, "next", codesFor(ch, step).codes);
+}
+function renderTypeStats() {
+  $("lvTime").textContent = fmt(Math.max(0, T.sec - T.time));
+  $("lvPpm").textContent = ppmOf(T.chars, T.active);
+  $("lvAcc").textContent = accOf(T.keys, T.errs);
+  $("sessbar").innerHTML = sessbarHtml();
+}
+function keyStat(ch, ok) {
+  var c = ch.toLowerCase(); var r = P.keys[c] || (P.keys[c] = [0, 0]); r[ok ? 0 : 1]++;
+}
+function typeChar(c) {
+  if (!T || T.ended || T.paused) return;
+  var now = performance.now();
+  if (T.last) { var dt = Math.min((now - T.last) / 1000, 2); T.active += dt; T.time += dt; }
+  T.last = now;
+  var exp = T.line[T.pos];
+  T.keys++;
+  if (c === exp) {
+    keyStat(exp, !T.marks[T.pos]);
+    T.chars++; T.pos++; T.bad = false; snd.click();
+    if (T.pos >= T.line.length) return lineDone();
+  } else {
+    T.errs++; T.marks[T.pos] = true; T.bad = true; snd.err();
+    if (!P.keys[exp.toLowerCase()]) P.keys[exp.toLowerCase()] = [0, 0];
+  }
+  renderLine(); renderTypeStats();
+}
+function lineDone() {
+  T.last = 0; // la pausa entre líneas no cuenta
+  if (T.time >= T.sec) return endTyping();
+  newLine(); renderTypeStats();
+}
+function endTyping() {
+  if (!T || T.ended) return;
+  T.ended = true;
+  var res = { chars: T.chars, keys: T.keys, errs: T.errs, active: T.active };
+  var d = today(); d.sec += T.active; d.chars += T.chars; d.keys += T.keys; d.errs += T.errs; d.active += T.active; save();
+  kbMark(kbType, "next", []);
+  var cb = T.onEnd; cb(res);
+}
+function pauseTyping(on) {
+  if (!T || T.ended) return;
+  T.paused = on; T.last = 0;
+  $("ovType").classList.toggle("on", on);
+  if (!on) focusCap();
+}
+$("btnPause").addEventListener("click", function () { pauseTyping(!T.paused); });
+$("ovType").addEventListener("click", function () { pauseTyping(false); });
+$("btnQuit").addEventListener("click", function () {
+  if (!T || T.ended) return;
+  if (S) { if (!confirm("¿Terminar la sesión de hoy? Lo que llevas se guarda.")) return; abortAll(); show("home"); }
+  else endTyping();
+});
+
+function abortAll() {
+  if (T && !T.ended) { T.ended = true; var d = today(); d.sec += T.active; d.chars += T.chars; d.keys += T.keys; d.errs += T.errs; d.active += T.active; save(); }
+  if (G && !G.over) { G.over = true; }
+  S = null;
+}
+
+/* =====================================================================
+   JUEGO: LLUVIA DE PALABRAS
+   ===================================================================== */
+var G = null;
+function gamePool(stageIdx) {
+  var info = stageInfo(stageIdx);
+  var ws = info.words.filter(function (w) { return w.length <= 9 && /^[a-zñáéíóúü]+$/.test(w); });
+  if (ws.length >= 8) return ws;
+  var out = [], letters = info.letters.split("");
+  for (var i = 0; i < 40; i++) { var n = 2 + Math.floor(Math.random() * 2), g = ""; for (var j = 0; j < n; j++) g += rnd(letters); out.push(g); }
+  return out;
+}
+function startGame(o) {
+  if (G && G.el) G.el.querySelectorAll(".w").forEach(function (e) { e.remove(); });
+  G = { sec: o.sec, onEnd: o.onEnd, pool: gamePool(o.stage), t: 0, words: [], score: 0, lives: 3, combo: 1, spawnIn: 0.3,
+        target: null, last: 0, over: false, paused: false, keys: 0, errs: 0, hits: 0, el: $("game") };
+  $("ovGame").classList.remove("on");
+  show("game");
+  kbApplySettings();
+  $("sessbar2").innerHTML = sessbarHtml();
+  $("sessbar2").style.display = S ? "" : "none";
+  renderGameStats();
+  requestAnimationFrame(gameLoop);
+}
+function spawnWord() {
+  var W = G.el.clientWidth, txt, tries = 0;
+  do { txt = rnd(G.pool); } while (tries++ < 10 && G.words.some(function (w) { return w.txt[0] === txt[0]; }));
+  var e = document.createElement("div"); e.className = "w"; e.textContent = txt;
+  G.el.appendChild(e);
+  var w = { txt: txt, typed: 0, y: -40, x: 10 + Math.random() * Math.max(10, W - e.offsetWidth - 20), el: e };
+  e.style.left = w.x + "px";
+  G.words.push(w);
+}
+function gameLoop(ts) {
+  if (!G || G.over) return;
+  if (G.paused || view !== "game") { G.last = 0; requestAnimationFrame(gameLoop); return; }
+  var dt = G.last ? Math.min((ts - G.last) / 1000, 0.1) : 0; G.last = ts;
+  G.t += dt;
+  var H = G.el.clientHeight;
+  var speed = 26 + G.t * 0.22;                        // píxeles por segundo, va subiendo
+  G.spawnIn -= dt;
+  if (!G.words.length && G.spawnIn > 0.4) G.spawnIn = 0.4;   // sin palabras en pantalla: que caiga otra ya
+  if (G.spawnIn <= 0 && G.words.length < 6) { spawnWord(); G.spawnIn = Math.max(1.5, 3.4 - G.t * 0.012); }
+  for (var i = G.words.length - 1; i >= 0; i--) {
+    var w = G.words[i]; w.y += speed * dt;
+    w.el.style.transform = "translateY(" + w.y + "px)";
+    if (w.y > H - 40) {                               // tocó el suelo
+      w.el.remove(); G.words.splice(i, 1);
+      if (G.target === w) G.target = null;
+      G.lives--; G.combo = 1; snd.lose(); renderGameStats();
+    }
+  }
+  $("gTime").textContent = fmt(G.sec - G.t);
+  if ((Math.floor(G.t * 4) % 4) === 0) $("sessbar2").innerHTML = sessbarHtml();
+  updateGameHint();
+  if (G.t >= G.sec || G.lives <= 0) return endGame();
+  requestAnimationFrame(gameLoop);
+}
+function renderWord(w) {
+  w.el.innerHTML = "<b>" + esc(w.txt.slice(0, w.typed)) + "</b>" + esc(w.txt.slice(w.typed));
+  w.el.classList.toggle("tgt", G.target === w);
+}
+function gameChar(c) {
+  if (!G || G.over || G.paused) return;
+  G.keys++;
+  if (!G.target) {
+    var cands = G.words.filter(function (w) { return w.txt[0] === c; }).sort(function (a, b) { return b.y - a.y; });
+    if (cands.length) { G.target = cands[0]; G.target.typed = 1; keyStat(c, true); }
+    else { G.errs++; G.combo = 1; snd.err(); }
+  } else {
+    var exp = G.target.txt[G.target.typed];
+    if (c === exp) { G.target.typed++; keyStat(c, true); }
+    else { G.errs++; G.combo = 1; keyStat(exp, false); snd.err(); }
+  }
+  if (G.target) {
+    renderWord(G.target);
+    if (G.target.typed >= G.target.txt.length) {
+      var w = G.target; G.target = null; G.hits++;
+      G.score += w.txt.length * 10 * G.combo; G.combo = Math.min(G.combo + 1, 5);
+      w.el.classList.add("pop"); setTimeout(function () { w.el.remove(); }, 260);
+      G.words.splice(G.words.indexOf(w), 1); snd.word();
+    }
+  }
+  G.words.forEach(function (w) { if (w !== G.target) { w.typed = 0; renderWord(w); } });
+  renderGameStats(); updateGameHint();
+}
+function updateGameHint() {
+  var ch;
+  if (G.target) ch = G.target.txt[G.target.typed];
+  else if (G.words.length) ch = G.words.slice().sort(function (a, b) { return b.y - a.y; })[0].txt[0];
+  var step = G.pend ? 1 : 0;
+  $("ghint").innerHTML = ch ? hintHtml(ch, step) : "";
+  kbMark(kbGame, "next", ch ? codesFor(ch, step).codes : []);
+}
+function renderGameStats() {
+  $("gScore").textContent = G.score; $("gCombo").textContent = "x" + G.combo;
+  $("gLives").textContent = "❤️".repeat(Math.max(0, G.lives)) + "🤍".repeat(Math.max(0, 3 - G.lives));
+}
+function endGame() {
+  G.over = true;
+  G.words.forEach(function (w) { w.el.remove(); }); G.words = [];
+  var record = G.score > (P.best.game || 0);
+  if (record) P.best.game = G.score;
+  var d = today(); d.sec += G.t; save();
+  var res = { score: G.score, hits: G.hits, record: record };
+  var body = "<div class='result'><div><small>Puntos</small><b>" + G.score + "</b></div><div><small>Palabras</small><b>" + G.hits +
+    "</b></div><div><small>Récord</small><b>" + P.best.game + "</b></div></div>" + (record && G.score > 0 ? "<p style='text-align:center'>🎉 ¡Nuevo récord!</p>" : "") +
+    (G.lives <= 0 && G.t < G.sec ? "<p style='text-align:center' class='muted'>Te quedaste sin vidas antes de tiempo. ¡La próxima vez irá mejor!</p>" : "");
+  if (record && G.score > 0) { snd.win(); confetti(); }
+  var cb = G.onEnd;
+  card({ emoji: G.lives > 0 ? "🎮" : "🌧️", title: "Fin del juego", body: body, btn: "Continuar", cb: function () { cb(res); } });
+}
+function pauseGame(on) {
+  if (!G || G.over) return;
+  G.paused = on; $("ovGame").classList.toggle("on", on);
+  if (!on) focusCap();
+}
+$("ovGame").addEventListener("click", function () { pauseGame(false); });
+
+/* =====================================================================
+   ENTRADA DE TECLADO (con soporte de teclas muertas: ´ + vocal = á)
+   ===================================================================== */
+var cap = $("cap"), composing = false;
+function focusCap() { try { cap.focus({ preventScroll: true }); } catch (e) { cap.focus(); } }
+function flush() {
+  var v = cap.value; cap.value = "";
+  if (T) T.pend = ""; if (G) G.pend = "";
+  for (var ch of v) { if (view === "type") typeChar(ch); else if (view === "game") gameChar(ch); }
+  if (view === "type" && T && !T.ended) renderLine();
+}
+cap.addEventListener("compositionstart", function () { composing = true; });
+cap.addEventListener("compositionupdate", function (e) {
+  var p = e.data || "";
+  if (view === "type" && T) { T.pend = p; renderLine(); }
+  if (view === "game" && G) { G.pend = p; updateGameHint(); }
+});
+cap.addEventListener("compositionend", function () { composing = false; flush(); });
+cap.addEventListener("input", function (e) { if (composing || e.isComposing) return; flush(); });
+cap.addEventListener("blur", function () {
+  setTimeout(function () {
+    if (document.activeElement === cap) return;
+    if (view === "type" && T && !T.ended) pauseTyping(true);
+    if (view === "game" && G && !G.over) pauseGame(true);
+  }, 50);
+});
+
+var warnedLayout = false;
+document.addEventListener("keydown", function (e) {
+  // Animación de la tecla pulsada
+  var kb = view === "game" ? kbGame : kbType;
+  var el = kb.querySelector('[data-code="' + e.code + '"]'); if (el) el.classList.add("down");
+  // Aviso si el Mac no usa la distribución española
+  if (!warnedLayout && e.code === "Semicolon" && (e.key === ";" || e.key === ":")) {
+    warnedLayout = true; toast("Parece que tu Mac no usa el teclado <b>Español</b>: la tecla Ñ escribe «" + esc(e.key) + "». Cámbialo en Ajustes del Sistema → Teclado → Fuentes de entrada.", 8000);
+  }
+  if (e.key === "Escape") {
+    if (view === "type") pauseTyping(!(T && T.paused));
+    else if (view === "game") pauseGame(!(G && G.paused));
+    e.preventDefault(); return;
+  }
+  if (view === "card" && e.key === " ") { e.preventDefault(); return; }
+  if (e.key === "Enter") {
+    if (view === "card" && cardCb && document.activeElement !== $("cBtn2")) { e.preventDefault(); $("cBtn").click(); return; }
+    var tag = document.activeElement ? document.activeElement.tagName : "";
+    if (view === "home" && tag !== "SELECT" && tag !== "INPUT" && !(document.activeElement && document.activeElement.closest("details"))) { e.preventDefault(); $("btnSession").click(); return; }
+  }
+  if ((view === "type" || view === "game") && (e.key === "Tab" || e.key === "Enter" || e.key === "Backspace")) e.preventDefault();
+  if ((view === "type" || view === "game") && document.activeElement !== cap && !e.metaKey && !e.ctrlKey && e.key.length === 1) {
+    focusCap(); // la tecla irá al campo de escritura
+  }
+});
+document.addEventListener("keyup", function (e) {
+  document.querySelectorAll('.k.down[data-code="' + e.code + '"]').forEach(function (k) { k.classList.remove("down"); });
+  if (e.key === "Meta") document.querySelectorAll(".k.down").forEach(function (k) { k.classList.remove("down"); });
+});
+window.addEventListener("blur", function () { document.querySelectorAll(".k.down").forEach(function (k) { k.classList.remove("down"); }); });
+$("linebox").addEventListener("click", function () { if (T && !T.paused) focusCap(); });
+
+/* =====================================================================
+   PANTALLAS
+   ===================================================================== */
+function updateStreak() { $("streakN").textContent = streak(); }
+
+function calHtml() {
+  var h = "", d = new Date(); d.setDate(d.getDate() - 27);
+  for (var i = 0; i < 28; i++) {
+    var k = dayKey(d), r = P.days[k], cls = r ? (r.done ? "done" : (r.sec > 20 ? "part" : "")) : "";
+    if (i === 27) cls += " today";
+    h += "<div class='" + cls + "' title='" + k + "'>" + d.getDate() + "</div>";
+    d.setDate(d.getDate() + 1);
+  }
+  return h;
+}
+
+function renderHome() {
+  var st = STAGES[P.stage], done = P.days[dayKey()] && P.days[dayKey()].done;
+  $("homeStageN").textContent = "Etapa " + (P.stage + 1) + " de " + STAGES.length;
+  $("homeStageT").textContent = st.t;
+  var passed = Object.keys(P.stars).length;
+  $("homeBar").style.width = Math.round(100 * passed / STAGES.length) + "%";
+  $("homeBarTxt").textContent = passed + " de " + STAGES.length + " etapas superadas";
+  $("homeMsg").innerHTML = done
+    ? "✅ Ya has hecho tu sesión de hoy. Si quieres, puedes hacer otra o practicar por libre en <b>Etapas</b>."
+    : (Object.keys(P.days).length === 0 ? "¡Bienvenida, bienvenido! Antes de empezar, echa un vistazo a la postura (abajo). Tu sesión de hoy dura " + P.settings.minutes + " minutos."
+      : "Tu sesión de hoy: " + P.settings.minutes + " minutos. ¡Vamos a por ello!");
+  $("btnSession").textContent = done ? "Hacer otra sesión" : "Empezar la sesión de hoy";
+  $("homeCal").innerHTML = calHtml();
+  if (Object.keys(P.days).length === 0) $("posture").open = true;
+  updateStreak();
+}
+$("btnSession").addEventListener("click", startSession);
+
+function renderMap() {
+  var h = "";
+  STAGES.forEach(function (st, i) {
+    var locked = i > P.stage, cls = "stage" + (i === P.stage ? " cur" : "") + (locked ? " locked" : "");
+    var keys = st.keys ? st.keys.split("").join(" ") : (st.upper ? "⇧ + letra" : "textos");
+    h += "<button class='" + cls + "' data-i='" + i + "'><div class='n'>Etapa " + (i + 1) + "</div><div class='t'>" + esc(st.t) +
+      "</div><div class='keys'>" + esc(keys) + "</div><div class='stars'>" + (P.stars[i] ? stars(P.stars[i]) : (i === P.stage ? "▶ actual" : "")) + "</div></button>";
+  });
+  $("stages").innerHTML = h;
+  $("stages").querySelectorAll(".stage").forEach(function (b) {
+    b.addEventListener("click", function () { var i = +b.dataset.i; if (i <= P.stage) practice(i); });
+  });
+}
+function practice(i) {
+  var st = STAGES[i];
+  card({ emoji: "🎯", title: "Práctica libre · Etapa " + (i + 1) + ": " + st.t, btn: "Empezar (5 min)",
+    body: "<p>" + st.tip + "</p><p class='muted'>Meta: " + MIN_ACC + "% de precisión y " + st.ppm + " ppm.</p>",
+    cb: function () {
+      startTyping({ label: "Práctica · Etapa " + (i + 1), sec: 300, stage: i, gen: function (n) { return lessonLine(i, n); },
+        onEnd: function (res) {
+          var ev = evaluate(i, res);
+          lessonCard(ev, res, function () { show("map"); }, "Volver a etapas", function () { practice(i); }, "Repetir");
+        } });
+    } });
+}
+$("btnFreeGame").addEventListener("click", function () {
+  startGame({ sec: 180, stage: P.stage, onEnd: function () { show("map"); } });
+});
+
+function renderStats() {
+  var keys = Object.keys(P.days).sort(), totalSec = 0, doneDays = 0, chars = 0, active = 0, k2 = 0, e2 = 0;
+  keys.forEach(function (k) { var r = P.days[k]; totalSec += r.sec; if (r.done) doneDays++; chars += r.chars; active += r.active; k2 += r.keys; e2 += r.errs; });
+  var last = keys.filter(function (k) { return P.days[k].active > 20; }).slice(-14);
+  var recent = keys.filter(function (k) { return P.days[k].active > 0; }).slice(-3), rc = 0, ra = 0;
+  recent.forEach(function (k) { rc += P.days[k].chars; ra += P.days[k].active; });
+  $("kpis").innerHTML =
+    "<div><small>Etapa actual</small><span class='big'>" + (P.stage + 1) + "</span>/" + STAGES.length + "</div>" +
+    "<div><small>Velocidad reciente</small><span class='big'>" + ppmOf(rc, ra) + "</span> ppm</div>" +
+    "<div><small>Precisión total</small><span class='big'>" + accOf(k2, e2) + "</span>%</div>" +
+    "<div><small>Sesiones completas</small><span class='big'>" + doneDays + "</span></div>" +
+    "<div><small>Tiempo total</small><span class='big'>" + Math.round(totalSec / 60) + "</span> min</div>" +
+    "<div><small>Racha</small><span class='big'>🔥 " + streak() + "</span></div>" +
+    "<div><small>Récord en el juego</small><span class='big'>" + (P.best.game || 0) + "</span></div>";
+  // Gráfica
+  if (last.length < 2) $("chart").innerHTML = "<p class='muted'>La gráfica aparecerá cuando hayas practicado al menos dos días.</p>";
+  else {
+    var vals = last.map(function (k) { return ppmOf(P.days[k].chars, P.days[k].active); });
+    var max = Math.max(10, Math.max.apply(null, vals)), W = 460, H = 170, pad = 28;
+    var pts = vals.map(function (v, i) { return [pad + i * (W - 2 * pad) / (vals.length - 1), H - pad - v * (H - 2 * pad) / max]; });
+    var svg = "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img' aria-label='Velocidad por día'>";
+    svg += "<line x1='" + pad + "' x2='" + (W - pad) + "' y1='" + (H - pad) + "' y2='" + (H - pad) + "' stroke='var(--border)'/>";
+    svg += "<polyline fill='none' stroke='var(--accent)' stroke-width='3' stroke-linejoin='round' points='" + pts.map(function (p) { return p.join(","); }).join(" ") + "'/>";
+    pts.forEach(function (p, i) {
+      svg += "<circle cx='" + p[0] + "' cy='" + p[1] + "' r='4' fill='var(--accent)'/><text x='" + p[0] + "' y='" + (p[1] - 9) + "' text-anchor='middle' font-size='12' fill='var(--text)'>" + vals[i] + "</text>";
+      svg += "<text x='" + p[0] + "' y='" + (H - 8) + "' text-anchor='middle' font-size='10' fill='var(--muted)'>" + last[i].slice(8) + "/" + last[i].slice(5, 7) + "</text>";
+    });
+    $("chart").innerHTML = svg + "</svg>";
+  }
+  $("statsCal").innerHTML = calHtml();
+  var weak = weakKeys().slice(0, 8);
+  $("weak").innerHTML = weak.length ? weak.map(function (x) {
+    return "<span>" + (x.c === " " ? "espacio" : esc(x.c)) + "<small>" + Math.round(x.rate * 100) + "% fallos</small></span>"; }).join("")
+    : "<p class='muted' style='margin:0'>Todavía no hay datos suficientes (o no fallas casi nada 😉).</p>";
+}
+
+function renderSettings() {
+  $("sMinutes").value = String(P.settings.minutes);
+  $("sKb").checked = P.settings.kb; $("sColors").checked = P.settings.colors;
+  $("sSound").checked = P.settings.sound; $("sClick").checked = P.settings.click;
+}
+$("sMinutes").addEventListener("change", function () { P.settings.minutes = +this.value; save(); });
+["kb", "colors", "sound", "click"].forEach(function (k) {
+  $("s" + k.charAt(0).toUpperCase() + k.slice(1)).addEventListener("change", function () { P.settings[k] = this.checked; save(); kbApplySettings(); });
+});
+$("sReset").addEventListener("click", function () {
+  if (!confirm("¿Seguro que quieres borrar todo tu progreso?")) return;
+  localStorage.removeItem(STORE); location.reload();
+});
+
+// Arranque
+kbApplySettings();
+show("home");
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(function () {});
+}
+
+// Para pruebas automáticas
+window.__teclea = { STAGES: STAGES, stageInfo: stageInfo, lessonLine: lessonLine, warmLine: warmLine, keySeq: keySeq, P: P,
+  get T() { return T; }, get G() { return G; } };
+})();
+</script>
+</body>
+</html>
