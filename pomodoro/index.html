@@ -598,107 +598,15 @@ try {
 (function() {
   "use strict";
 
+  /* ==================== 1. Ajustes guardados ==================== */
+  // Preferencias del usuario en localStorage y botón que abre el panel de ajustes.
+
   const STORAGE_KEY = "pomodoro_state_v1";
   const HISTORY_KEY = "pomodoro_history_v1";
-
-  const modeConfig = {
-    focus:  { label: "Concéntrate",        accent: "--focus",  accentDim: "--focus-dim" },
-    short:  { label: "Descanso corto",     accent: "--short",  accentDim: "--short-dim" },
-    long:   { label: "Descanso largo",     accent: "--long",   accentDim: "--long-dim" }
-  };
-
-  const THEMES = [
-    { id: "auto",     name: "Automático", swatch: "linear-gradient(135deg, #f8f6f3 50%, #dcb0a7 50%)" },
-    { id: "forest",   name: "Bosque",     swatch: "linear-gradient(135deg, #f3f5f1 50%, #a8c4ad 50%)" },
-    { id: "ocean",    name: "Océano",     swatch: "linear-gradient(135deg, #f1f5f8 50%, #a9c6dd 50%)" },
-    { id: "lavender", name: "Lavanda",    swatch: "linear-gradient(135deg, #f6f4f9 50%, #c6b9e0 50%)" },
-    { id: "sunset",   name: "Atardecer",  swatch: "linear-gradient(135deg, #fbf6f0 50%, #e6bea9 50%)" },
-    { id: "night",    name: "Noche",      swatch: "linear-gradient(135deg, #181b22 50%, #a3b2d4 50%)" }
-  ];
-
-  // Citas: traducciones propias y breves de textos clásicos sobre silencio, atención, constancia y humildad.
-  const QUOTES = [
-    { text: "Quien sabe no habla; quien habla no sabe.", author: "Lao Tse", source: "Tao Te Ching, 56" },
-    { text: "Un viaje de mil millas comienza con un solo paso.", author: "Lao Tse", source: "Tao Te Ching, 64" },
-    { text: "Si quieres progresar, conténtate con que te tengan por necio e ignorante en las cosas externas.", author: "Epicteto", source: "Enquiridión, 13" },
-    { text: "No está en ninguna parte quien está en todas partes.", author: "Séneca", source: "Cartas a Lucilio, II" },
-    { text: "Retírate en ti mismo todo lo que puedas.", author: "Séneca", source: "Cartas a Lucilio, VII" },
-    { text: "No es que tengamos poco tiempo, sino que perdemos mucho.", author: "Séneca", source: "Sobre la brevedad de la vida, I" },
-    { text: "En ningún lugar encuentra el hombre un retiro más tranquilo y sereno que en su propia alma.", author: "Marco Aurelio", source: "Meditaciones, IV, 3" },
-    { text: "El alma se tiñe del color de sus pensamientos.", author: "Marco Aurelio", source: "Meditaciones, V, 16" },
-    { text: "Haz cada acto de tu vida como si fuera el último.", author: "Marco Aurelio", source: "Meditaciones, II, 5" },
-    { text: "Practicando actos justos nos hacemos justos; practicando la templanza, templados.", author: "Aristóteles", source: "Ética a Nicómaco, II, 1" },
-    { text: "Yo, al menos, no creo saber lo que no sé.", author: "Sócrates", source: "en la Apología de Platón, 21d" },
-    { text: "Saber que sabes lo que sabes y que no sabes lo que no sabes: eso es el verdadero saber.", author: "Confucio", source: "Analectas, II, 17" },
-    { text: "Tenemos dos oídos y una sola boca para escuchar más y hablar menos.", author: "Zenón de Citio", source: "según Diógenes Laercio" },
-    { text: "La gota perfora la piedra, no por su fuerza, sino por caer muchas veces.", author: "Ovidio", source: "Pónticas, IV, 10" },
-    { text: "Toda la desgracia de los hombres viene de una sola cosa: no saber permanecer en reposo en una habitación.", author: "Blaise Pascal", source: "Pensamientos" },
-    { text: "Mejor que mil palabras vacías es una sola palabra que trae la paz.", author: "Buda", source: "Dhammapada, 100" },
-    { text: "La mente precede a todas las acciones; ella las guía, ella las crea.", author: "Buda", source: "Dhammapada, 1" },
-    { text: "La atención es el camino hacia lo inmortal; la distracción, el camino hacia la muerte.", author: "Buda", source: "Dhammapada, 21" },
-    { text: "Con esfuerzo, atención, disciplina y dominio de sí, el sabio se hace una isla que ninguna inundación sumerge.", author: "Buda", source: "Dhammapada, 25" },
-    { text: "Dos cosas llenan el ánimo de admiración y respeto siempre nuevos: el cielo estrellado sobre mí y la ley moral en mí.", author: "Immanuel Kant", source: "Crítica de la razón práctica, Conclusión" },
-    { text: "¡Atrévete a saber! Ten el valor de servirte de tu propio entendimiento.", author: "Immanuel Kant", source: "¿Qué es la Ilustración?" },
-    { text: "Quien crea en Dios y en el Último Día, que hable bien o que calle.", author: "Mahoma", source: "hadiz de al-Bujari y Muslim" },
-    { text: "Las obras más queridas por Dios son las más constantes, aunque sean pequeñas.", author: "Mahoma", source: "hadiz de al-Bujari y Muslim" },
-    { text: "No entrará en el Paraíso quien tenga en el corazón el peso de un átomo de soberbia.", author: "Mahoma", source: "hadiz de Muslim" },
-    { text: "Cuando ores, entra en tu aposento, cierra la puerta y ora a tu Padre en lo secreto.", author: "Jesús de Nazaret", source: "Evangelio de Mateo, 6, 6" },
-    { text: "El que se enaltece será humillado, y el que se humilla será enaltecido.", author: "Jesús de Nazaret", source: "Evangelio de Mateo, 23, 12" },
-    { text: "Marta, Marta, andas inquieta y preocupada por muchas cosas, pero una sola es necesaria.", author: "Jesús de Nazaret", source: "Evangelio de Lucas, 10, 41-42" },
-    { text: "El que es fiel en lo poco, también es fiel en lo mucho.", author: "Jesús de Nazaret", source: "Evangelio de Lucas, 16, 10" },
-    { text: "Primero dite a ti mismo quién quieres ser; después haz lo que tengas que hacer.", author: "Epicteto", source: "Discursos, III, 23" },
-    { text: "La suprema bondad es como el agua: beneficia a todos sin competir y se queda en los lugares que los demás desprecian.", author: "Lao Tse", source: "Tao Te Ching, 8" },
-    { text: "Alcanza el vacío extremo; guarda la quietud con firmeza.", author: "Lao Tse", source: "Tao Te Ching, 16" },
-    { text: "Reclámate a ti mismo, y reúne y conserva el tiempo.", author: "Séneca", source: "Cartas a Lucilio, I" },
-    { text: "El hombre noble es lento al hablar y diligente al obrar.", author: "Confucio", source: "Analectas, IV, 24" }
-  ];
 
   const DEFAULT_SETTINGS = { focusMin: 25, shortMin: 5, longMin: 15, cycleCount: 4, sound: "handbell", volume: 60, theme: "auto", keepAwake: true, autoContinue: true };
 
   let settings = loadSettings();
-  let state = {
-    mode: "focus",
-    secondsLeft: settings.focusMin * 60,
-    totalSeconds: settings.focusMin * 60,
-    running: false,
-    completedInCycle: 0
-  };
-  let sessionActive = false;
-
-  let tickInterval = null;
-  let endTimestamp = null;
-
-  const timeEl = document.getElementById("time");
-  const sessionLabelEl = document.getElementById("sessionLabel");
-  const sessionBtn = document.getElementById("sessionBtn");
-  const startBtn = document.getElementById("startBtn");
-  const resetBtn = document.getElementById("resetBtn");
-  const ring = document.getElementById("ring");
-  const dotsEl = document.getElementById("dots");
-  const modesEl = document.getElementById("modes");
-  const settingsToggle = document.getElementById("settingsToggle");
-  const settingsEl = document.getElementById("settings");
-  const resetStatsBtn = document.getElementById("resetStats");
-  const focusMinInput = document.getElementById("focusMin");
-  const shortMinInput = document.getElementById("shortMin");
-  const longMinInput = document.getElementById("longMin");
-  const cycleCountInput = document.getElementById("cycleCount");
-  const soundSelect = document.getElementById("soundSelect");
-  const volumeRange = document.getElementById("volumeRange");
-  const soundTestBtn = document.getElementById("soundTest");
-  const keepAwakeInput = document.getElementById("keepAwake");
-  const autoContinueInput = document.getElementById("autoContinue");
-  const themeGrid = document.getElementById("themeGrid");
-  const quoteEl = document.getElementById("quote");
-  const quoteTextEl = document.getElementById("quoteText");
-  const quoteAuthorEl = document.getElementById("quoteAuthor");
-  const quoteNextBtn = document.getElementById("quoteNext");
-
-  const RADIUS = 115;
-  const CIRC = 2 * Math.PI * RADIUS;
-  ring.style.strokeDasharray = CIRC;
-
-  const IDLE_LABELS = { focus: "Listo para enfocarte", short: "Momento de respirar", long: "Descanso largo" };
 
   function loadSettings() {
     try {
@@ -713,6 +621,19 @@ try {
       localStorage.setItem(STORAGE_KEY + "_settings", JSON.stringify(settings));
     } catch (e) {}
   }
+
+  const settingsToggle = document.getElementById("settingsToggle");
+  const settingsEl = document.getElementById("settings");
+
+  settingsToggle.addEventListener("click", function() {
+    const open = settingsEl.classList.toggle("open");
+    settingsToggle.setAttribute("aria-expanded", String(open));
+  });
+
+  /* ==================== 2. Estadísticas e historial ==================== */
+  // Pomodoros completados por día, contadores y gráfica de los últimos 7 días.
+
+  const resetStatsBtn = document.getElementById("resetStats");
 
   function loadHistory() {
     try {
@@ -758,7 +679,7 @@ try {
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      const k = todayKey(d);
       days.push({ key: k, count: history[k] || 0, dayName: dayNames[d.getDay()] });
     }
     const maxCount = Math.max(1, ...days.map(function(d) { return d.count; }));
@@ -779,7 +700,56 @@ try {
     });
   }
 
-  /* ---------- Citas ---------- */
+  resetStatsBtn.addEventListener("click", function() {
+    if (confirm("¿Borrar todo el historial y las estadísticas? Esta acción no se puede deshacer.")) {
+      saveHistory({});
+      renderStats();
+    }
+  });
+
+  /* ==================== 3. Citas ==================== */
+  // Traducciones propias y breves de textos clásicos sobre silencio, atención, constancia y humildad.
+
+  const QUOTES = [
+    { text: "Quien sabe no habla; quien habla no sabe.", author: "Lao Tse", source: "Tao Te Ching, 56" },
+    { text: "Un viaje de mil millas comienza con un solo paso.", author: "Lao Tse", source: "Tao Te Ching, 64" },
+    { text: "Si quieres progresar, conténtate con que te tengan por necio e ignorante en las cosas externas.", author: "Epicteto", source: "Enquiridión, 13" },
+    { text: "No está en ninguna parte quien está en todas partes.", author: "Séneca", source: "Cartas a Lucilio, II" },
+    { text: "Retírate en ti mismo todo lo que puedas.", author: "Séneca", source: "Cartas a Lucilio, VII" },
+    { text: "No es que tengamos poco tiempo, sino que perdemos mucho.", author: "Séneca", source: "Sobre la brevedad de la vida, I" },
+    { text: "En ningún lugar encuentra el hombre un retiro más tranquilo y sereno que en su propia alma.", author: "Marco Aurelio", source: "Meditaciones, IV, 3" },
+    { text: "El alma se tiñe del color de sus pensamientos.", author: "Marco Aurelio", source: "Meditaciones, V, 16" },
+    { text: "Haz cada acto de tu vida como si fuera el último.", author: "Marco Aurelio", source: "Meditaciones, II, 5" },
+    { text: "Practicando actos justos nos hacemos justos; practicando la templanza, templados.", author: "Aristóteles", source: "Ética a Nicómaco, II, 1" },
+    { text: "Yo, al menos, no creo saber lo que no sé.", author: "Sócrates", source: "en la Apología de Platón, 21d" },
+    { text: "Saber que sabes lo que sabes y que no sabes lo que no sabes: eso es el verdadero saber.", author: "Confucio", source: "Analectas, II, 17" },
+    { text: "Tenemos dos oídos y una sola boca para escuchar más y hablar menos.", author: "Zenón de Citio", source: "según Diógenes Laercio" },
+    { text: "La gota perfora la piedra, no por su fuerza, sino por caer muchas veces.", author: "Ovidio", source: "Pónticas, IV, 10" },
+    { text: "Toda la desgracia de los hombres viene de una sola cosa: no saber permanecer en reposo en una habitación.", author: "Blaise Pascal", source: "Pensamientos" },
+    { text: "Mejor que mil palabras vacías es una sola palabra que trae la paz.", author: "Buda", source: "Dhammapada, 100" },
+    { text: "La mente precede a todas las acciones; ella las guía, ella las crea.", author: "Buda", source: "Dhammapada, 1" },
+    { text: "La atención es el camino hacia lo inmortal; la distracción, el camino hacia la muerte.", author: "Buda", source: "Dhammapada, 21" },
+    { text: "Con esfuerzo, atención, disciplina y dominio de sí, el sabio se hace una isla que ninguna inundación sumerge.", author: "Buda", source: "Dhammapada, 25" },
+    { text: "Dos cosas llenan el ánimo de admiración y respeto siempre nuevos: el cielo estrellado sobre mí y la ley moral en mí.", author: "Immanuel Kant", source: "Crítica de la razón práctica, Conclusión" },
+    { text: "¡Atrévete a saber! Ten el valor de servirte de tu propio entendimiento.", author: "Immanuel Kant", source: "¿Qué es la Ilustración?" },
+    { text: "Quien crea en Dios y en el Último Día, que hable bien o que calle.", author: "Mahoma", source: "hadiz de al-Bujari y Muslim" },
+    { text: "Las obras más queridas por Dios son las más constantes, aunque sean pequeñas.", author: "Mahoma", source: "hadiz de al-Bujari y Muslim" },
+    { text: "No entrará en el Paraíso quien tenga en el corazón el peso de un átomo de soberbia.", author: "Mahoma", source: "hadiz de Muslim" },
+    { text: "Cuando ores, entra en tu aposento, cierra la puerta y ora a tu Padre en lo secreto.", author: "Jesús de Nazaret", source: "Evangelio de Mateo, 6, 6" },
+    { text: "El que se enaltece será humillado, y el que se humilla será enaltecido.", author: "Jesús de Nazaret", source: "Evangelio de Mateo, 23, 12" },
+    { text: "Marta, Marta, andas inquieta y preocupada por muchas cosas, pero una sola es necesaria.", author: "Jesús de Nazaret", source: "Evangelio de Lucas, 10, 41-42" },
+    { text: "El que es fiel en lo poco, también es fiel en lo mucho.", author: "Jesús de Nazaret", source: "Evangelio de Lucas, 16, 10" },
+    { text: "Primero dite a ti mismo quién quieres ser; después haz lo que tengas que hacer.", author: "Epicteto", source: "Discursos, III, 23" },
+    { text: "La suprema bondad es como el agua: beneficia a todos sin competir y se queda en los lugares que los demás desprecian.", author: "Lao Tse", source: "Tao Te Ching, 8" },
+    { text: "Alcanza el vacío extremo; guarda la quietud con firmeza.", author: "Lao Tse", source: "Tao Te Ching, 16" },
+    { text: "Reclámate a ti mismo, y reúne y conserva el tiempo.", author: "Séneca", source: "Cartas a Lucilio, I" },
+    { text: "El hombre noble es lento al hablar y diligente al obrar.", author: "Confucio", source: "Analectas, IV, 24" }
+  ];
+
+  const quoteEl = document.getElementById("quote");
+  const quoteTextEl = document.getElementById("quoteText");
+  const quoteAuthorEl = document.getElementById("quoteAuthor");
+  const quoteNextBtn = document.getElementById("quoteNext");
 
   let lastQuote = -1;
 
@@ -807,9 +777,16 @@ try {
     }, 250);
   }
 
-  /* ---------- Sonidos ---------- */
+  quoteNextBtn.addEventListener("click", function() { showQuote(true); });
+
+  /* ==================== 4. Sonidos de aviso ==================== */
+
   // Síntesis que imita instrumentos reales: cada modo de vibración se apaga a su ritmo,
   // los golpes llevan un ataque de ruido filtrado y todo pasa por una reverberación suave.
+
+  const soundSelect = document.getElementById("soundSelect");
+  const volumeRange = document.getElementById("volumeRange");
+  const soundTestBtn = document.getElementById("soundTest");
 
   let audioCtx = null;
   let noiseBuf = null;
@@ -1080,7 +1057,45 @@ try {
     } catch (e) {}
   }
 
-  /* ---------- Temas ---------- */
+  function buildSoundSelect() {
+    Object.keys(SOUNDS).forEach(function(id) {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = SOUNDS[id].name;
+      soundSelect.appendChild(opt);
+    });
+  }
+
+  soundSelect.addEventListener("change", function() {
+    settings.sound = soundSelect.value;
+    saveSettings();
+    playSound(settings.sound);
+  });
+
+  volumeRange.addEventListener("input", function() {
+    settings.volume = parseInt(volumeRange.value, 10);
+  });
+
+  volumeRange.addEventListener("change", function() {
+    settings.volume = parseInt(volumeRange.value, 10);
+    saveSettings();
+    playSound(settings.sound);
+  });
+
+  soundTestBtn.addEventListener("click", function() { playSound(settings.sound); });
+
+  /* ==================== 5. Temas de color ==================== */
+
+  const THEMES = [
+    { id: "auto",     name: "Automático", swatch: "linear-gradient(135deg, #f8f6f3 50%, #dcb0a7 50%)" },
+    { id: "forest",   name: "Bosque",     swatch: "linear-gradient(135deg, #f3f5f1 50%, #a8c4ad 50%)" },
+    { id: "ocean",    name: "Océano",     swatch: "linear-gradient(135deg, #f1f5f8 50%, #a9c6dd 50%)" },
+    { id: "lavender", name: "Lavanda",    swatch: "linear-gradient(135deg, #f6f4f9 50%, #c6b9e0 50%)" },
+    { id: "sunset",   name: "Atardecer",  swatch: "linear-gradient(135deg, #fbf6f0 50%, #e6bea9 50%)" },
+    { id: "night",    name: "Noche",      swatch: "linear-gradient(135deg, #181b22 50%, #a3b2d4 50%)" }
+  ];
+
+  const themeGrid = document.getElementById("themeGrid");
 
   function applyTheme(id) {
     if (id === "auto") document.documentElement.removeAttribute("data-theme");
@@ -1112,16 +1127,47 @@ try {
     });
   }
 
-  function buildSoundSelect() {
-    Object.keys(SOUNDS).forEach(function(id) {
-      const opt = document.createElement("option");
-      opt.value = id;
-      opt.textContent = SOUNDS[id].name;
-      soundSelect.appendChild(opt);
-    });
-  }
+  themeGrid.addEventListener("click", function(e) {
+    const btn = e.target.closest(".theme-opt");
+    if (!btn) return;
+    settings.theme = btn.dataset.theme;
+    saveSettings();
+    applyTheme(settings.theme);
+  });
 
-  /* ---------- Temporizador ---------- */
+  /* ==================== 6. Temporizador ==================== */
+  // Modos (enfoque y descansos), cuenta atrás, anillo de progreso y botones Iniciar/Pausar/Reiniciar.
+
+  const modeConfig = {
+    focus:  { label: "Concéntrate",        accent: "--focus",  accentDim: "--focus-dim" },
+    short:  { label: "Descanso corto",     accent: "--short",  accentDim: "--short-dim" },
+    long:   { label: "Descanso largo",     accent: "--long",   accentDim: "--long-dim" }
+  };
+
+  const IDLE_LABELS = { focus: "Listo para enfocarte", short: "Momento de respirar", long: "Descanso largo" };
+
+  let state = {
+    mode: "focus",
+    secondsLeft: settings.focusMin * 60,
+    totalSeconds: settings.focusMin * 60,
+    running: false,
+    completedInCycle: 0
+  };
+
+  let tickInterval = null;
+  let endTimestamp = null;
+
+  const timeEl = document.getElementById("time");
+  const sessionLabelEl = document.getElementById("sessionLabel");
+  const startBtn = document.getElementById("startBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const ring = document.getElementById("ring");
+  const dotsEl = document.getElementById("dots");
+  const modesEl = document.getElementById("modes");
+
+  const RADIUS = 115;
+  const CIRC = 2 * Math.PI * RADIUS;
+  ring.style.strokeDasharray = CIRC;
 
   function minutesFor(mode) {
     return mode === "focus" ? settings.focusMin : mode === "short" ? settings.shortMin : settings.longMin;
@@ -1251,74 +1297,27 @@ try {
     saveTimer();
   }
 
-  /* ---------- Guardar y recuperar el temporizador ---------- */
+  startBtn.addEventListener("click", function() {
+    if (state.running) pause();
+    else start();
+  });
 
-  const TIMER_KEY = STORAGE_KEY + "_timer";
+  resetBtn.addEventListener("click", resetCurrent);
 
-  function saveTimer() {
-    try {
-      localStorage.setItem(TIMER_KEY, JSON.stringify({
-        mode: state.mode,
-        secondsLeft: state.secondsLeft,
-        totalSeconds: state.totalSeconds,
-        running: state.running,
-        completedInCycle: state.completedInCycle,
-        sessionActive: sessionActive,
-        endTimestamp: endTimestamp,
-        startLabel: startBtn.textContent
-      }));
-    } catch (e) {}
-  }
+  modesEl.addEventListener("click", function(e) {
+    const btn = e.target.closest(".mode-btn");
+    if (!btn) return;
+    setSessionActive(false);
+    pause();
+    startBtn.textContent = "Iniciar";
+    setMode(btn.dataset.mode);
+  });
 
-  function restoreTimer() {
-    let t = null;
-    try { t = JSON.parse(localStorage.getItem(TIMER_KEY)); } catch (e) {}
-    const num = function(x) { return typeof x === "number" && isFinite(x) && x >= 0; };
-    if (!t || !modeConfig[t.mode] || !num(t.secondsLeft) || !num(t.totalSeconds)) {
-      setMode("focus", true);
-      return;
-    }
-    setSessionActive(!!t.sessionActive);
-    state.completedInCycle = num(t.completedInCycle) ? Math.min(t.completedInCycle, settings.cycleCount - 1) : 0;
-    state.secondsLeft = t.secondsLeft;
-    state.totalSeconds = t.totalSeconds;
-    setMode(t.mode, false);
-    if (t.running && num(t.endTimestamp)) {
-      state.running = true;
-      endTimestamp = t.endTimestamp;
-      startTicker();
-      startBtn.textContent = "Pausar";
-      sessionLabelEl.textContent = phaseLabel();
-      requestWakeLock();
-      saveTimer();
-      tick();
-    } else {
-      startBtn.textContent = t.startLabel === "Continuar" ? "Continuar" : "Iniciar";
-      if (startBtn.textContent === "Continuar") sessionLabelEl.textContent = "Pausado";
-    }
-  }
+  /* ==================== 7. Sesión Pomodoro ==================== */
+  // Ciclo completo: pomodoros, descansos cortos y un descanso largo al final.
 
-  /* ---------- Mantener la pantalla encendida ---------- */
-
-  let wakeLock = null;
-
-  function requestWakeLock() {
-    if (!settings.keepAwake || !state.running || wakeLock || !("wakeLock" in navigator)) return;
-    if (document.visibilityState !== "visible") return;
-    navigator.wakeLock.request("screen").then(function(lock) {
-      if (!state.running || !settings.keepAwake) { lock.release().catch(function() {}); return; }
-      wakeLock = lock;
-      lock.addEventListener("release", function() { if (wakeLock === lock) wakeLock = null; });
-    }).catch(function() {});
-  }
-
-  function releaseWakeLock() {
-    if (wakeLock) {
-      const lock = wakeLock;
-      wakeLock = null;
-      lock.release().catch(function() {});
-    }
-  }
+  let sessionActive = false;
+  const sessionBtn = document.getElementById("sessionBtn");
 
   function formatDuration(min) {
     const h = Math.floor(min / 60), m = min % 60;
@@ -1363,6 +1362,14 @@ try {
     startBtn.textContent = "Iniciar";
     sessionLabelEl.textContent = IDLE_LABELS.focus;
   }
+
+  sessionBtn.addEventListener("click", function() {
+    if (sessionActive) stopSession();
+    else startSession();
+  });
+
+  /* ==================== 8. Fin de cada fase ==================== */
+  // Qué ocurre al llegar a cero: estadística, siguiente fase, sonido, cita y aviso.
 
   /* Termina la fase que acababa en endAt y, si hay sesión en marcha, empieza la
      siguiente justo en ese momento. Devuelve el aviso que corresponde. */
@@ -1427,104 +1434,14 @@ try {
     saveTimer();
   }
 
-  function maybeRequestNotifications() {
-    if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission();
-    }
-  }
+  /* ==================== 9. Duraciones y paso automático ==================== */
+  // Ajustes que cambian cómo funciona el temporizador y la sesión.
 
-  function notify(title, body) {
-    if (!("Notification" in window) || Notification.permission !== "granted") return;
-    const opts = { body: body, icon: "icon-192.png", tag: "pomodoro", renotify: true };
-    const fallback = function() { try { new Notification(title, opts); } catch (e) {} };
-    if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      navigator.serviceWorker.getRegistration()
-        .then(function(reg) { if (!reg) throw new Error("sin service worker"); return reg.showNotification(title, opts); })
-        .catch(fallback);
-    } else {
-      fallback();
-    }
-  }
-
-  /* ---------- Eventos ---------- */
-
-  sessionBtn.addEventListener("click", function() {
-    if (sessionActive) stopSession();
-    else startSession();
-  });
-
-  startBtn.addEventListener("click", function() {
-    if (state.running) pause();
-    else start();
-  });
-
-  resetBtn.addEventListener("click", resetCurrent);
-
-  modesEl.addEventListener("click", function(e) {
-    const btn = e.target.closest(".mode-btn");
-    if (!btn) return;
-    setSessionActive(false);
-    pause();
-    startBtn.textContent = "Iniciar";
-    setMode(btn.dataset.mode);
-  });
-
-  quoteNextBtn.addEventListener("click", function() { showQuote(true); });
-
-  settingsToggle.addEventListener("click", function() {
-    const open = settingsEl.classList.toggle("open");
-    settingsToggle.setAttribute("aria-expanded", String(open));
-  });
-
-  soundSelect.addEventListener("change", function() {
-    settings.sound = soundSelect.value;
-    saveSettings();
-    playSound(settings.sound);
-  });
-
-  volumeRange.addEventListener("input", function() {
-    settings.volume = parseInt(volumeRange.value, 10);
-  });
-
-  volumeRange.addEventListener("change", function() {
-    settings.volume = parseInt(volumeRange.value, 10);
-    saveSettings();
-    playSound(settings.sound);
-  });
-
-  soundTestBtn.addEventListener("click", function() { playSound(settings.sound); });
-
-  autoContinueInput.addEventListener("change", function() {
-    settings.autoContinue = autoContinueInput.checked;
-    saveSettings();
-  });
-
-  keepAwakeInput.addEventListener("change", function() {
-    settings.keepAwake = keepAwakeInput.checked;
-    saveSettings();
-    if (settings.keepAwake) requestWakeLock(); else releaseWakeLock();
-  });
-
-  /* Al volver a la página: recuperar el tiempo real, reactivar el audio y la pantalla. */
-  document.addEventListener("visibilitychange", function() {
-    if (document.visibilityState !== "visible") return;
-    tick();
-    if (state.running) {
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function() {});
-      requestWakeLock();
-    }
-  });
-  window.addEventListener("pageshow", tick);
-  // En apps de la pantalla de inicio de iPhone, visibilitychange no siempre llega.
-  window.addEventListener("focus", function() { tick(); if (state.running) requestWakeLock(); });
-
-  themeGrid.addEventListener("click", function(e) {
-    const btn = e.target.closest(".theme-opt");
-    if (!btn) return;
-    settings.theme = btn.dataset.theme;
-    saveSettings();
-    applyTheme(settings.theme);
-  });
+  const focusMinInput = document.getElementById("focusMin");
+  const shortMinInput = document.getElementById("shortMin");
+  const longMinInput = document.getElementById("longMin");
+  const cycleCountInput = document.getElementById("cycleCount");
+  const autoContinueInput = document.getElementById("autoContinue");
 
   function applySettingsFromInputs() {
     settings.focusMin = Math.max(1, parseInt(focusMinInput.value, 10) || 25);
@@ -1544,36 +1461,156 @@ try {
     input.addEventListener("change", applySettingsFromInputs);
   });
 
-  resetStatsBtn.addEventListener("click", function() {
-    if (confirm("¿Borrar todo el historial y las estadísticas? Esta acción no se puede deshacer.")) {
-      saveHistory({});
-      renderStats();
-    }
+  autoContinueInput.addEventListener("change", function() {
+    settings.autoContinue = autoContinueInput.checked;
+    saveSettings();
   });
 
-  /* ---------- Arranque ---------- */
+  /* ==================== 10. Guardar y recuperar el temporizador ==================== */
+  // Permite cerrar o recargar la página sin perder la fase en curso.
 
+  const TIMER_KEY = STORAGE_KEY + "_timer";
+
+  function saveTimer() {
+    try {
+      localStorage.setItem(TIMER_KEY, JSON.stringify({
+        mode: state.mode,
+        secondsLeft: state.secondsLeft,
+        totalSeconds: state.totalSeconds,
+        running: state.running,
+        completedInCycle: state.completedInCycle,
+        sessionActive: sessionActive,
+        endTimestamp: endTimestamp,
+        startLabel: startBtn.textContent
+      }));
+    } catch (e) {}
+  }
+
+  function restoreTimer() {
+    let t = null;
+    try { t = JSON.parse(localStorage.getItem(TIMER_KEY)); } catch (e) {}
+    const num = function(x) { return typeof x === "number" && isFinite(x) && x >= 0; };
+    if (!t || !modeConfig[t.mode] || !num(t.secondsLeft) || !num(t.totalSeconds)) {
+      setMode("focus", true);
+      return;
+    }
+    setSessionActive(!!t.sessionActive);
+    state.completedInCycle = num(t.completedInCycle) ? Math.min(t.completedInCycle, settings.cycleCount - 1) : 0;
+    state.secondsLeft = t.secondsLeft;
+    state.totalSeconds = t.totalSeconds;
+    setMode(t.mode, false);
+    if (t.running && num(t.endTimestamp)) {
+      state.running = true;
+      endTimestamp = t.endTimestamp;
+      startTicker();
+      startBtn.textContent = "Pausar";
+      sessionLabelEl.textContent = phaseLabel();
+      requestWakeLock();
+      saveTimer();
+      tick();
+    } else {
+      startBtn.textContent = t.startLabel === "Continuar" ? "Continuar" : "Iniciar";
+      if (startBtn.textContent === "Continuar") sessionLabelEl.textContent = "Pausado";
+    }
+  }
+
+  /* ==================== 11. Segundo plano ==================== */
+  // Al volver a la página: recuperar el tiempo real, reactivar el audio y la pantalla.
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState !== "visible") return;
+    tick();
+    if (state.running) {
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function() {});
+      requestWakeLock();
+    }
+  });
+  window.addEventListener("pageshow", tick);
+  // En apps de la pantalla de inicio de iPhone, visibilitychange no siempre llega.
+  window.addEventListener("focus", function() { tick(); if (state.running) requestWakeLock(); });
+
+  /* ==================== 12. Mantener la pantalla encendida ==================== */
+
+  const keepAwakeInput = document.getElementById("keepAwake");
+
+  let wakeLock = null;
+
+  function requestWakeLock() {
+    if (!settings.keepAwake || !state.running || wakeLock || !("wakeLock" in navigator)) return;
+    if (document.visibilityState !== "visible") return;
+    navigator.wakeLock.request("screen").then(function(lock) {
+      if (!state.running || !settings.keepAwake) { lock.release().catch(function() {}); return; }
+      wakeLock = lock;
+      lock.addEventListener("release", function() { if (wakeLock === lock) wakeLock = null; });
+    }).catch(function() {});
+  }
+
+  function releaseWakeLock() {
+    if (wakeLock) {
+      const lock = wakeLock;
+      wakeLock = null;
+      lock.release().catch(function() {});
+    }
+  }
+
+  keepAwakeInput.addEventListener("change", function() {
+    settings.keepAwake = keepAwakeInput.checked;
+    saveSettings();
+    if (settings.keepAwake) requestWakeLock(); else releaseWakeLock();
+  });
+
+  /* ==================== 13. Notificaciones ==================== */
+
+  function maybeRequestNotifications() {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+  }
+
+  function notify(title, body) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const opts = { body: body, icon: "icon-192.png", tag: "pomodoro", renotify: true };
+    const fallback = function() { try { new Notification(title, opts); } catch (e) {} };
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.getRegistration()
+        .then(function(reg) { if (!reg) throw new Error("sin service worker"); return reg.showNotification(title, opts); })
+        .catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ==================== 14. Arranque ==================== */
+  // Rellenar la página con los ajustes guardados y recuperar el estado anterior.
+
+  // Duraciones
   focusMinInput.value = settings.focusMin;
   shortMinInput.value = settings.shortMin;
   longMinInput.value = settings.longMin;
   cycleCountInput.value = settings.cycleCount;
+  autoContinueInput.checked = !!settings.autoContinue;
   renderSessionInfo();
 
+  // Sonidos
   buildSoundSelect();
-  buildThemeGrid();
   if (!SOUNDS[settings.sound]) settings.sound = DEFAULT_SETTINGS.sound;
   soundSelect.value = settings.sound;
   volumeRange.value = settings.volume;
+
+  // Temas
+  buildThemeGrid();
   applyTheme(THEMES.some(function(t) { return t.id === settings.theme; }) ? settings.theme : "auto");
 
+  // Pantalla encendida
   keepAwakeInput.checked = !!settings.keepAwake;
-  autoContinueInput.checked = !!settings.autoContinue;
   if (!("wakeLock" in navigator)) document.getElementById("keepAwakeRow").hidden = true;
 
+  // Temporizador, estadísticas y cita
   restoreTimer();
   renderStats();
   showQuote(false);
 
+  // Uso sin conexión (PWA)
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("sw.js").catch(function() {});
   }
